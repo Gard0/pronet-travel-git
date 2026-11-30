@@ -601,6 +601,10 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
   .q-field input.bad{border-color:#c0563f}
   #q-form .btn{width:100%;min-height:52px;font-size:16px;margin-top:4px}
   .q-note{color:var(--muted);font-size:12px;text-align:center;margin-top:10px}
+  .q-field select{display:block;width:100%;min-height:50px;border:1.5px solid #d8d0c2;background:#fff;border-radius:12px;padding:12px 40px 12px 14px;font-size:16px;line-height:24px;color:var(--navy);-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23946c2c' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
+  .q-field select:focus{outline:none;border-color:var(--sand);box-shadow:0 0 0 3px rgba(201,166,107,.25)}
+  .q-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .q-cash{margin:4px 0 14px;padding:11px 14px;border-radius:12px;background:var(--paper);border:1px solid var(--line);color:var(--navy);font-size:14px;line-height:1.45}
   .q-done{text-align:center;padding:10px 0 4px}
   .q-done svg{width:72px;height:72px;margin:0 auto 12px;display:block}
   .q-done circle{stroke:#4c9a62;stroke-width:3;fill:none;stroke-dasharray:166;stroke-dashoffset:166;animation:draw .6s ease forwards}
@@ -1313,8 +1317,15 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
           <label class="chip chip-x" hidden><input type="radio" name="q-tour" value="x3"><span><b data-i18n="x3.title">VinWonders Нячанг</b><small data-i18n="x3.price">1 850 000 ₫</small></span></label>
           <label class="chip chip-x" hidden><input type="radio" name="q-tour" value="x4"><span><b data-i18n="x4.title">Таиланд: открытие страны</b><small data-i18n="x4.price">9 500 000 ₫</small></span></label>
         </fieldset>
+        <label class="q-field"><span data-i18n="q.date">Дата выезда</span><input id="q-date" name="date" type="date" required autocomplete="off"></label>
+        <div class="q-row">
+          <label class="q-field"><span data-i18n="q.adults">Взрослые</span><select id="q-adults" name="adults"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10+</option></select></label>
+          <label class="q-field"><span data-i18n="q.children">Дети</span><select id="q-children" name="children"><option selected>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6+</option></select></label>
+        </div>
+        <label class="q-field"><span data-i18n="q.hotel">Отель или место посадки (необязательно)</span><input id="q-hotel" name="hotel" type="text" autocomplete="street-address" enterkeyhint="next" data-i18n-ph="form.hotel.ph" placeholder="Название отеля"></label>
         <label class="q-field"><span data-i18n="form.name">Имя</span><input id="q-name" type="text" autocomplete="name" enterkeyhint="next" data-i18n-ph="form.name.ph" placeholder="Как к вам обращаться"></label>
         <label class="q-field"><span data-i18n="form.contact">Телефон или Telegram / Zalo</span><input id="q-contact" type="text" autocomplete="tel" enterkeyhint="send" data-i18n-ph="form.contact.ph" placeholder="+84 … или @username"></label>
+        <p class="q-cash" data-i18n="q.cash">Оплата наличными на месте, предоплаты нет. Бронь подтвердим в Telegram или Zalo.</p>
         <button class="btn btn-sand btn-shine" type="submit" data-i18n="m.submit">Отправить заявку</button>
         <div class="form-msg" id="q-msg" role="status" aria-live="polite"></div>
         <p class="q-note" data-i18n="m.note">Контакт нужен только для связи по туру — никакого спама.</p>
@@ -1514,6 +1525,13 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "m.lead": "Оставьте имя и контакт, мы ответим в Telegram, Zalo или по телефону.",
       "m.submit": "Отправить заявку",
       "m.note": "Контакт нужен только для связи по туру — никакого спама.",
+      "q.date": "Дата выезда",
+      "q.adults": "Взрослые",
+      "q.children": "Дети",
+      "q.hotel": "Отель или место посадки (необязательно)",
+      "q.cash": "Оплата наличными на месте, предоплаты нет. Бронь подтвердим в Telegram или Zalo.",
+      "form.hotel.ph": "Название отеля",
+      "q.need.date": "Выберите дату выезда, заполните имя и контакт.",
       "m.ok.title": "Заявка отправлена!",
       "m.ok.text": "Мы скоро свяжемся с вами. Если удобнее, напишите нам сразу:",
       "m.close": "Закрыть",
@@ -1717,6 +1735,13 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "m.lead": "Leave your name and contact, and we will reply on Telegram, Zalo or by phone.",
       "m.submit": "Send request",
       "m.note": "We only use your contact to reach you about the tour. No spam.",
+      "q.date": "Departure date",
+      "q.adults": "Adults",
+      "q.children": "Children",
+      "q.hotel": "Hotel or pickup point (optional)",
+      "q.cash": "Pay in cash on the day, no prepayment. We confirm your booking on Telegram or Zalo.",
+      "form.hotel.ph": "Hotel name",
+      "q.need.date": "Please choose a departure date, then your name and contact.",
       "m.ok.title": "Request sent!",
       "m.ok.text": "We will contact you soon. If you prefer, message us right away:",
       "m.close": "Close",
@@ -1948,6 +1973,13 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "m.lead": "Laissez votre nom et un contact, nous vous répondrons sur Telegram, Zalo ou par téléphone.",
       "m.submit": "Envoyer la demande",
       "m.note": "Votre contact sert uniquement à vous joindre au sujet de l'excursion. Pas de spam.",
+      "q.date": "Date de départ",
+      "q.adults": "Adultes",
+      "q.children": "Enfants",
+      "q.hotel": "Hôtel ou point de prise en charge (facultatif)",
+      "q.cash": "Paiement en espèces le jour même, sans acompte. Nous confirmons votre réservation sur Telegram ou Zalo.",
+      "form.hotel.ph": "Nom de l’hôtel",
+      "q.need.date": "Choisissez une date de départ, puis indiquez votre nom et un contact.",
       "m.ok.title": "Demande envoyée !",
       "m.ok.text": "Nous vous recontactons très vite. Si vous préférez, écrivez-nous directement :",
       "m.close": "Fermer",
@@ -2155,6 +2187,13 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "m.lead": "Để lại tên và thông tin liên hệ, chúng tôi sẽ trả lời qua Telegram, Zalo hoặc điện thoại.",
       "m.submit": "Gửi yêu cầu",
       "m.note": "Thông tin chỉ dùng để liên hệ về tour, không spam.",
+      "q.date": "Ngày khởi hành",
+      "q.adults": "Người lớn",
+      "q.children": "Trẻ em",
+      "q.hotel": "Khách sạn hoặc điểm đón (không bắt buộc)",
+      "q.cash": "Thanh toán tiền mặt trong ngày, không cần đặt cọc. Chúng tôi xác nhận đặt chỗ qua Telegram hoặc Zalo.",
+      "form.hotel.ph": "Tên khách sạn",
+      "q.need.date": "Vui lòng chọn ngày khởi hành, sau đó điền họ tên và thông tin liên hệ.",
       "m.ok.title": "Đã gửi yêu cầu!",
       "m.ok.text": "Chúng tôi sẽ liên hệ sớm. Nếu muốn, bạn có thể nhắn ngay:",
       "m.close": "Đóng",
@@ -2480,6 +2519,8 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
     if (/^(sea|cove|honmun|x\d)$/.test(tour || "")) { var r = qForm.querySelector('input[value="' + tour + '"]'); if (r) r.checked = true; }
     lastFocus = document.activeElement;
     $("#q-step1").hidden = false; $("#q-done").hidden = true; qMsg.textContent = ""; qMsg.className = "form-msg";
+    var td = new Date(), pad = function (v) { return String(v).padStart(2, "0"); };
+    $("#q-date").min = td.getFullYear() + "-" + pad(td.getMonth() + 1) + "-" + pad(td.getDate());   // no past dates
     modal.hidden = false;
     document.documentElement.classList.add("modal-open");
     updateSticky();
@@ -2692,11 +2733,16 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
   }
   qForm.addEventListener("submit", function (e) {
     e.preventDefault();
-    var n = $("#q-name"), c = $("#q-contact");
-    n.classList.toggle("bad", !n.value.trim()); c.classList.toggle("bad", !c.value.trim());
-    if (!n.value.trim() || !c.value.trim()) { qMsg.className = "form-msg err"; qMsg.textContent = tx("form.check"); (n.value.trim() ? c : n).focus(); return; }
+    var n = $("#q-name"), c = $("#q-contact"), dt = $("#q-date");
+    n.classList.toggle("bad", !n.value.trim()); c.classList.toggle("bad", !c.value.trim()); dt.classList.toggle("bad", !dt.value);
+    if (!n.value.trim() || !c.value.trim() || !dt.value) {
+      qMsg.className = "form-msg err"; qMsg.textContent = dt.value ? tx("form.check") : tx("q.need.date");
+      (!dt.value ? dt : !n.value.trim() ? n : c).focus(); return;
+    }
     var tour = (qForm.querySelector('input[name="q-tour"]:checked') || {}).value || "other";
     var body = ["form-name=contact", "bot-field=", "name=" + encodeURIComponent(n.value.trim()), "contact=" + encodeURIComponent(c.value.trim()),
+      "date=" + encodeURIComponent(dt.value), "adults=" + encodeURIComponent($("#q-adults").value), "children=" + encodeURIComponent($("#q-children").value),
+      "hotel=" + encodeURIComponent($("#q-hotel").value.trim()),
       "tour=" + encodeURIComponent(TOUR_EN[tour] || tour), "source=" + encodeURIComponent("Quick booking popup, site language: " + LANG_EN[lang])].join("&");
     var btn = qForm.querySelector("button[type=submit]"); btn.disabled = true;
     qMsg.className = "form-msg"; qMsg.textContent = "…";
