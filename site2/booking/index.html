@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Pronet Travel · Tour biển</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+/* VOICE: calm, practical booking app for tourists
+   IDEA: a Telegram Mini App for booking a Nha Trang boat trip
+   PICTURE: the working app itself, with a small sea-and-islands header per tour
+   COLOUR and TYPE: sea blue on white, system font as in Telegram
+   LAYOUT: one phone-width column, language + mode switches above it */
+:root {
+  color-scheme: light;
+  --page: #e9eef1; --surface: #ffffff; --surface-2: #f2f5f7; --ink: #0f1d26; --ink-2: #5b6b76;
+  --line: #dbe3e8; --sea: #0b6e99; --sea-ink: #ffffff; --sea-tint: #e2f1f8;
+  --ok: #1d7a4a; --ok-tint: #e3f3ea; --warn: #a5610b; --warn-tint: #fbefdc;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", Roboto, "Segoe UI", "Helvetica Neue", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0c1216; --surface: #162029; --surface-2: #1d2a34; --ink: #e6eef3; --ink-2: #93a5b1;
+    --line: #2a3a46; --sea: #4fb3e0; --sea-ink: #06202d; --sea-tint: #173446;
+    --ok: #5fcf91; --ok-tint: #173a29; --warn: #f0b25c; --warn-tint: #3a2b14;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0c1216; --surface: #162029; --surface-2: #1d2a34; --ink: #e6eef3; --ink-2: #93a5b1;
+  --line: #2a3a46; --sea: #4fb3e0; --sea-ink: #06202d; --sea-tint: #173446;
+  --ok: #5fcf91; --ok-tint: #173a29; --warn: #f0b25c; --warn-tint: #3a2b14;
+}
+* { box-sizing: border-box; min-width: 0; }
+body {
+  margin: 0; background: var(--page); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.45;
+  padding-top: calc(20px + env(safe-area-inset-top, 0px)); padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  overflow-x: clip;
+}
+.shell { max-width: 420px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.note { font-size: 12.5px; color: var(--ink-2); text-align: center; text-wrap: balance; margin: 0; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 3px; gap: 3px; }
+.seg button { border: 0; background: transparent; color: var(--ink-2); font: inherit; font-weight: 600; font-size: 14px; padding: 9px 8px; border-radius: 9px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.app { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; min-height: 620px; display: flex; flex-direction: column; }
+.bar { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--line); min-height: 52px; }
+.bar h1 { font-size: 16px; margin: 0; font-weight: 600; flex: 1; text-wrap: balance; }
+.bar .sub { font-size: 12px; color: var(--ink-2); font-weight: 400; display: block; }
+.icon-btn { width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--surface-2); color: var(--ink); display: grid; place-items: center; cursor: pointer; font-size: 18px; flex: none; }
+.body { padding: 16px 14px 18px; display: flex; flex-direction: column; gap: 16px; flex: 1; }
+.foot { padding: 12px 14px calc(14px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, .chip:focus-visible { outline: 2px solid var(--sea); outline-offset: 2px; }
+.primary { border: 0; background: var(--sea); color: var(--sea-ink); font: inherit; font-weight: 600; font-size: 15px; padding: 14px; border-radius: 12px; cursor: pointer; width: 100%; }
+.primary[disabled] { opacity: .45; cursor: not-allowed; }
+.ghost { border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; font-size: 14px; padding: 11px 12px; border-radius: 12px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.ghost[disabled] { opacity: .45; cursor: not-allowed; }
+svg.i { width: 1.1em; height: 1.1em; flex: none; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); margin: 0; font-weight: 600; }
+h3 { margin: 0; font-size: 17px; font-weight: 650; text-wrap: balance; }
+p { margin: 0; }
+.muted { color: var(--ink-2); }
+.small { font-size: 13px; }
+.stack { display: flex; flex-direction: column; gap: 8px; }
+.trip { text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 14px; padding: 0; cursor: pointer; font: inherit; color: inherit; overflow: hidden; display: flex; flex-direction: column; }
+.trip .art { height: 92px; background: linear-gradient(180deg, var(--sea-tint) 0 55%, var(--sea) 55% 100%); position: relative; }
+.trip .art canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.trip .art .tag { position: absolute; left: 10px; top: 10px; background: var(--surface); color: var(--ink); font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 999px; }
+.trip .txt { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; }
+.trip .row { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.price { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.facts { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 13px; color: var(--ink-2); }
+.facts span { display: inline-flex; align-items: center; gap: 5px; }
+ul.list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.dates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.chip { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 12px; padding: 9px 6px; font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.chip b { font-size: 15px; font-variant-numeric: tabular-nums; }
+.chip span { font-size: 12px; color: var(--ink-2); }
+.chip[aria-pressed="true"] { border-color: var(--sea); background: var(--sea-tint); }
+.chip[disabled] { opacity: .5; cursor: not-allowed; }
+.chip .left { font-size: 11.5px; font-weight: 600; color: var(--ok); }
+.chip .left.low { color: var(--warn); }
+.chip .left.none { color: var(--ink-2); }
+.line-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.line-row:last-child { border-bottom: 0; }
+.stepper { display: flex; align-items: center; gap: 10px; flex: none; }
+.stepper button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; display: grid; place-items: center; }
+.stepper button[disabled] { opacity: .35; cursor: not-allowed; }
+.stepper output { min-width: 18px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+label.f { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--ink-2); }
+input.t, textarea.t { font: inherit; font-size: 16px; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; }
+textarea.t { resize: vertical; min-height: 64px; }
+.err { color: var(--warn); font-size: 13px; }
+.card { background: var(--surface-2); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+.sum { display: flex; justify-content: space-between; gap: 10px; font-variant-numeric: tabular-nums; }
+.sum span:last-child { white-space: nowrap; }
+.sum.total { font-weight: 700; font-size: 16px; padding-top: 6px; border-top: 1px solid var(--line); }
+.methods { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.method { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 12px; padding: 10px; font: inherit; cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 2px; }
+.method[aria-pressed="true"] { border-color: var(--sea); background: var(--sea-tint); }
+.method span { font-size: 12px; color: var(--ink-2); }
+.qr { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px; background: #fff; border-radius: 12px; border: 1px solid var(--line); }
+.qr canvas { width: 168px; height: 168px; image-rendering: pixelated; }
+.qr p { color: #44525c; font-size: 12px; text-align: center; }
+.done-ico { width: 56px; height: 56px; border-radius: 50%; background: var(--ok-tint); color: var(--ok); display: grid; place-items: center; font-size: 28px; margin: 6px auto 0; }
+.center { text-align: center; }
+.code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 18px; font-weight: 700; letter-spacing: .04em; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.stat { background: var(--surface-2); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 2px; }
+.stat b { font-size: 16px; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 11.5px; color: var(--ink-2); line-height: 1.3; }
+.meter { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--sea); border-radius: 999px; }
+.guest { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.guest:last-child { border-bottom: 0; }
+.guest .nm { font-weight: 600; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.guest .meta { font-size: 13px; color: var(--ink-2); grid-column: 1 / 2; }
+.pill { font-size: 11.5px; font-weight: 600; padding: 3px 8px; border-radius: 999px; white-space: nowrap; align-self: start; }
+.pill.ok { background: var(--ok-tint); color: var(--ok); }
+.pill.wait { background: var(--warn-tint); color: var(--warn); }
+.pill.new { background: var(--sea); color: var(--sea-ink); }
+.msg { background: var(--sea-tint); border-radius: 14px 14px 14px 4px; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; font-size: 14px; }
+.msg .from { font-size: 12px; font-weight: 700; color: var(--sea); display: flex; align-items: center; gap: 5px; }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--surface); padding: 10px 14px; border-radius: 12px; font-size: 14px; max-width: calc(100% - 32px); z-index: 20; }
+.empty { text-align: center; color: var(--ink-2); padding: 18px 8px; font-size: 14px; }
+@media (prefers-reduced-motion: no-preference) { .screen { animation: in .18s ease-out; } @keyframes in { from { opacity: .4; transform: translateY(4px); } } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="seg" role="group" id="lang-seg" aria-label="Ngôn ngữ / Язык">
+    <button id="l-vi" aria-pressed="true" lang="vi">Tiếng Việt</button>
+    <button id="l-ru" aria-pressed="false" lang="ru">Русский</button>
+  </div>
+  <p class="note" id="note"></p>
+  <div class="seg" role="group" id="mode-seg">
+    <button id="m-guest" aria-pressed="true"></button>
+    <button id="m-owner" aria-pressed="false"></button>
+  </div>
+  <main class="app" id="app" aria-live="polite">
+    <div class="bar"><h1>Pronet Travel</h1></div>
+    <div class="body"><p class="muted">…</p></div>
+  </main>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+const IC = {
+  back: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M15.793 2.293a1 1 0 1 1 1.414 1.414L8.914 12l8.293 8.293a1 1 0 1 1-1.414 1.414l-9-9a1 1 0 0 1 0-1.414z"/></svg>',
+  clock: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1c6.075 0 11 4.925 11 11s-4.925 11-11 11S1 18.075 1 12 5.925 1 12 1m0 2a9 9 0 1 0 0 18 9 9 0 0 0 0-18m0 2.5a1 1 0 0 1 1 1V11h2.5a1 1 0 1 1 0 2H12a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1"/></svg>',
+  pin: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1a8 8 0 0 1 8 8c0 3.5-2.2 6.8-4.3 9.1a28 28 0 0 1-3.1 2.9 1 1 0 0 1-1.2 0 28 28 0 0 1-3.1-2.9C6.2 15.8 4 12.5 4 9a8 8 0 0 1 8-8m0 2a6 6 0 0 0-6 6c0 2.7 1.8 5.5 3.8 7.7.8.9 1.6 1.6 2.2 2.1.6-.5 1.4-1.2 2.2-2.1C16.2 14.5 18 11.7 18 9a6 6 0 0 0-6-6m0 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6m0 2a1 1 0 1 0 0 2 1 1 0 0 0 0-2"/></svg>',
+  people: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 7a5 5 0 0 1 3.524 8.544 7 7 0 0 1 1.816.943c1.257.918 1.947 2.122 2.305 3.24.289.901.025 1.76-.517 2.356-.526.579-1.307.917-2.128.917H4c-.821 0-1.602-.338-2.128-.917a2.380 2.380 0 0 1-.518-2.355c.359-1.12 1.05-2.323 2.306-3.24a7 7 0 0 1 1.815-.944A5 5 0 0 1 9 7m0 10c-2.015 0-3.315.486-4.161 1.104-.847.618-1.323 1.43-1.58 2.233-.049.151-.018.277.095.401A.88.88 0 0 0 4 21h10c.283 0 .517-.12.646-.262.113-.124.143-.25.095-.401-.257-.803-.733-1.615-1.580-2.233C12.316 17.486 11.015 17 9 17m0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6"/></svg>',
+  ship: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1a1 1 0 0 1 1 1v2h3a2 2 0 0 1 2 2v4.557l2.299.811a1.5 1.5 0 0 1 .842 2.086l-2.247 4.493a1 1 0 0 1-1.789-.894l1.993-3.987L12 10.56l-7.1 2.506 1.994 3.987a1 1 0 0 1-1.788.894L2.858 13.454a1.5 1.5 0 0 1 .843-2.086L6 10.557V6a2 2 0 0 1 2-2h3V2a1 1 0 0 1 1-1M8 9.85l3.667-1.293a1 1 0 0 1 .666 0L16 9.85V6H8zM3 20.5c1 0 1.6-.4 2.2-.8.7-.5 1.5-1.2 3.1-1.2s2.4.7 3.1 1.2c.6.4 1.1.8 2.2.8s1.6-.4 2.2-.8c.7-.5 1.5-1.2 3.1-1.2s2.4.7 3.1 1.2a1 1 0 0 1-1.2 1.6c-.6-.4-1.1-.8-1.9-.8s-1.3.4-1.9.8c-.7.5-1.6 1.2-3.4 1.2s-2.7-.7-3.4-1.2c-.6-.4-1.1-.8-1.9-.8s-1.3.4-1.9.8c-.7.5-1.6 1.2-3.4 1.2a1 1 0 1 1 0-2"/></svg>',
+  check: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.793 5.293a1 1 0 1 1 1.414 1.414l-11.5 11.5a1 1 0 0 1-1.414 0l-5.5-5.5a1 1 0 1 1 1.414-1.414L9 16.086z"/></svg>',
+  bell: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14.121 20.121a1 1 0 0 1 1.414 1.414 5 5 0 0 1-7.070 0 1 1 0 1 1 1.414-1.414 3 3 0 0 0 4.242 0M12 1a6 6 0 0 1 6 6v2.79c0 .447.21.868.567 1.136l.33.247A5.26 5.26 0 0 1 21 15.378 2.620 2.620 0 0 1 18.378 18H5.622A2.620 2.620 0 0 1 3 15.378c0-1.655.779-3.213 2.103-4.205l.33-.247A1.420 1.420 0 0 0 6 9.79V7a6 6 0 0 1 6-6m0 2a4 4 0 0 0-4 4v2.79a3.420 3.420 0 0 1-1.368 2.735l-.33.248A3.260 3.260 0 0 0 5 15.378c0 .343.279.622.622.622h12.756a.620.620 0 0 0 .622-.622c0-1.025-.483-1.990-1.303-2.605l-.329-.248A3.420 3.420 0 0 1 16 9.790V7a4 4 0 0 0-4-4"/></svg>',
+  copy: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 7.5a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3v-9a3 3 0 0 1 3-3zm-9 2a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1zm15-8a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3 1 1 0 0 1-.102-1.995l.204-.01a1 1 0 0 0 .898-.995v-9a1 1 0 0 0-1-1h-9a1 1 0 0 0-.995.897l-.01.206A1 1 0 0 1 7.5 4.5a3 3 0 0 1 3-3z"/></svg>',
+  minus: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 11a1 1 0 1 1 0 2H4a1 1 0 1 1 0-2z"/></svg>',
+  plus: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v7h7a1 1 0 1 1 0 2h-7v7a1 1 0 1 1-2 0v-7H4a1 1 0 1 1 0-2h7V4a1 1 0 0 1 1-1"/></svg>'
+};
+
+const PHONE = '0389 935 306', SITE = 'travel.pronetservicesvn.com';
+
+/* All interface text, in Vietnamese and Russian. */
+const L = {
+  vi: {
+    locale: 'vi-VN', docTitle: 'Pronet Travel · Tour biển',
+    note: 'Bản demo mini app cho Pronet Travel. Lịch trình là tour 3 đảo của bạn; giá, ngày khởi hành, số chỗ, khách đặt và tỷ lệ đặt cọc là số ví dụ, không có thanh toán thật.',
+    modeGroup: 'Bạn xem với vai trò', modeGuest: 'Khách du lịch', modeOwner: 'Pronet Travel',
+    appTitle: 'Tour biển Nha Trang', appSub: 'mini app trên Telegram · Pronet Travel', back: 'Quay lại',
+    homeIntro: 'Chọn tour và ngày đi. Số chỗ trống hiện ngay, không cần nhắn tin hỏi.',
+    nextFree: d => 'Chuyến gần nhất còn chỗ: ' + d, noneFree: 'Tất cả các ngày đã hết chỗ', perPerson: 'mỗi người',
+    contactTitle: 'Liên hệ Pronet Travel', contactLine: 'Zalo / điện thoại: ' + PHONE, siteLine: 'Website: ' + SITE,
+    incl: 'Bao gồm', date: 'Ngày đi', next: d => 'Tiếp tục: ' + d, pickDate: 'Chọn ngày',
+    leftNone: 'hết chỗ', leftLow: n => 'còn ' + n, leftFree: n => 'trống ' + n,
+    whoGoes: 'Ai đi', adults: 'Người lớn', kids: 'Trẻ em', kidsNote: 'cao dưới 1m30',
+    lessA: 'Bớt người lớn', moreA: 'Thêm người lớn', lessK: 'Bớt trẻ em', moreK: 'Thêm trẻ em',
+    freeOnDate: n => 'Ngày này còn trống ' + n + ' chỗ.',
+    name: 'Họ tên', namePh: 'Chúng tôi gọi bạn là gì', contact: 'Telegram, Zalo hoặc số điện thoại', contactPh: '@username hoặc +84…',
+    comment: 'Ghi chú', commentPh: 'Ví dụ: đi cùng bé 5 tuổi, cần áo phao trẻ em',
+    prepayNow: p => 'Đặt cọc ' + p + '% ngay', restOnBoard: 'Còn lại trả trên tàu', toPrepay: x => 'Đặt cọc ' + x,
+    prepay: 'Đặt cọc', payNow: 'Cần thanh toán ngay', rateNote: (v, r) => v + ' theo tỷ giá ' + r + ' ₫ một rúp (ví dụ)',
+    sbp: 'SBP', sbpSub: 'bằng rúp, từ mọi ngân hàng Nga', vietqr: 'VietQR', vietqrSub: 'bằng đồng, ngân hàng Việt Nam',
+    qrAria: 'Mã QR minh hoạ', qrNote: 'QR minh hoạ: mã thật sẽ dẫn tới tài khoản của Pronet Travel. Quét mã này không có tác dụng.',
+    payRest: r => 'Phần còn lại ' + r + ' trả trên tàu. Huỷ trước 48 giờ được hoàn cọc (quy định ví dụ).',
+    paidBtn: 'Tôi đã thanh toán',
+    confirmed: 'Đã xác nhận đặt chỗ', waitYou: d => 'Hẹn gặp bạn ' + d, bookingNo: 'Mã đặt chỗ',
+    tour: 'Tour', start: 'Khởi hành', guestsL: 'Khách', prepaid: 'Đã cọc', onBoard: 'Trả trên tàu',
+    botRemind: 'Bot sẽ nhắc bạn', remindText: d => 'Ngày ' + d + ' lúc 18:00 bot gửi điểm hẹn ở cảng Nha Trang, đồ cần mang theo và số Zalo ' + PHONE + '.',
+    seeOwner: 'Xem Pronet Travel nhận được gì', done: 'Xong',
+    ownerTitle: 'Đặt chỗ · Pronet Travel', ownerSub: 'chỉ bạn thấy', newBooking: 'Đặt chỗ mới',
+    newText: (nm, g, t, d, p) => nm + ', ' + g + ' · ' + t + ', ' + d + '. Đã nhận cọc ' + p + '.',
+    departures: 'Các chuyến', occupiedAria: (n, c) => 'Đã đặt ' + n + ' trên ' + c,
+    statSeats: 'chỗ đã đặt', statPaid: '₫ tiền cọc đã nhận', statDue: '₫ thu trên tàu',
+    groupList: 'Danh sách đoàn', pillNew: 'mới', pillPaid: 'đã cọc', pillWait: 'chờ thanh toán', noContact: 'chưa có liên hệ',
+    emptyList: 'Ngày này chưa có ai đặt. Bot tự hiển thị cho khách là còn chỗ.',
+    remindAll: 'Nhắc cả đoàn', copyList: 'Danh sách cho HDV',
+    ownerFoot: 'Khách trong danh sách là ví dụ. Đặt chỗ thật sẽ tự hiện ở đây, không cần nhắn tin qua lại.',
+    errName: 'Nhập họ tên để chúng tôi biết đón ai lên tàu.', errContact: 'Để lại Telegram, Zalo hoặc số điện thoại để nhận điểm hẹn.',
+    toastRemind: n => 'Đã gửi cho ' + n + ' khách: điểm hẹn, giờ đi và đồ cần mang (demo)',
+    toastCopied: 'Đã sao chép danh sách đoàn', toastCopyFail: 'Không sao chép được: trình duyệt không cho truy cập bộ nhớ tạm',
+    noPrepay: ' (chưa cọc)',
+    guests: (a, k) => a + ' người lớn' + (k ? ' + ' + k + ' trẻ em' : ''),
+    WD: ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'],
+    WDL: ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'],
+    dLong: (x, W) => W[x.getDay()] + ', ' + x.getDate() + '/' + (x.getMonth() + 1),
+    dDay: x => x.getDate() + '/' + (x.getMonth() + 1)
+  },
+  ru: {
+    locale: 'ru-RU', docTitle: 'Pronet Travel · Морские прогулки',
+    note: 'Демо мини-приложения для Pronet Travel. Программа — тур на три острова; цены, даты выходов, места, брони и предоплата здесь примерные, оплата не проводится.',
+    modeGroup: 'Чья сторона', modeGuest: 'Турист', modeOwner: 'Pronet Travel',
+    appTitle: 'Морские прогулки Нячанг', appSub: 'мини-приложение в Telegram · Pronet Travel', back: 'Назад',
+    homeIntro: 'Выберите прогулку и дату. Свободные места видно сразу, писать в личку не нужно.',
+    nextFree: d => 'Ближайший выход с местами: ' + d, noneFree: 'Мест нет на все даты', perPerson: 'с человека',
+    contactTitle: 'Связаться с Pronet Travel', contactLine: 'Zalo / телефон: ' + PHONE, siteLine: 'Сайт: ' + SITE,
+    incl: 'Что входит', date: 'Дата', next: d => 'Дальше: ' + d, pickDate: 'Выберите дату',
+    leftNone: 'мест нет', leftLow: n => 'осталось ' + n, leftFree: n => 'свободно ' + n,
+    whoGoes: 'Кто едет', adults: 'Взрослые', kids: 'Дети', kidsNote: 'ростом ниже 130 см',
+    lessA: 'Меньше взрослых', moreA: 'Больше взрослых', lessK: 'Меньше детей', moreK: 'Больше детей',
+    freeOnDate: n => 'На эту дату свободно мест: ' + n + '.',
+    name: 'Имя', namePh: 'Как к вам обращаться', contact: 'Telegram или телефон', contactPh: '@username или +7…',
+    comment: 'Комментарий', commentPh: 'Например, едем с ребёнком 5 лет, нужен детский жилет',
+    prepayNow: p => 'Предоплата ' + p + '% сейчас', restOnBoard: 'Остаток на борту', toPrepay: x => 'К предоплате ' + x,
+    prepay: 'Предоплата', payNow: 'К оплате сейчас', rateNote: (v, r) => v + ' по курсу ' + r + ' ₫ за рубль (пример)',
+    sbp: 'СБП', sbpSub: 'в рублях из любого банка РФ', vietqr: 'VietQR', vietqrSub: 'в донгах, вьетнамский банк',
+    qrAria: 'Демонстрационный QR-код', qrNote: 'Демо-QR: настоящий код будет вести на счёт Pronet Travel. Сканировать его бесполезно.',
+    payRest: r => 'Остаток ' + r + ' отдаёте на борту. Если отмените за 48 часов, предоплату вернём (правило — пример).',
+    paidBtn: 'Я оплатил(а)',
+    confirmed: 'Бронь подтверждена', waitYou: d => 'Ждём вас ' + d, bookingNo: 'Номер брони',
+    tour: 'Прогулка', start: 'Начало', guestsL: 'Гости', prepaid: 'Предоплата', onBoard: 'На борту',
+    botRemind: 'Бот напомнит', remindText: d => d + ' в 18:00 пришлём место сбора на причале Нячанга, что взять с собой и номер Zalo ' + PHONE + '.',
+    seeOwner: 'Посмотреть, что увидел Pronet Travel', done: 'Готово',
+    ownerTitle: 'Брони · Pronet Travel', ownerSub: 'видно только вам', newBooking: 'Новая бронь',
+    newText: (nm, g, t, d, p) => nm + ', ' + g + ' · ' + t + ', ' + d + '. Предоплата ' + p + ' пришла.',
+    departures: 'Выходы', occupiedAria: (n, c) => 'Занято ' + n + ' из ' + c,
+    statSeats: 'мест занято', statPaid: '₫ предоплат получено', statDue: '₫ получить на борту',
+    groupList: 'Список группы', pillNew: 'новая', pillPaid: 'предоплата есть', pillWait: 'ждёт оплату', noContact: 'контакт не указан',
+    emptyList: 'На эту дату пока никто не записался. Бот сам покажет её туристам как свободную.',
+    remindAll: 'Напомнить всем', copyList: 'Список гиду',
+    ownerFoot: 'Гости в списке — примеры. Настоящие брони появляются здесь сами, без переписки в личке.',
+    errName: 'Напишите имя, чтобы мы знали, кого ждать на борту.', errContact: 'Оставьте Telegram или телефон, чтобы прислать место сбора.',
+    toastRemind: n => 'Отправлено гостям (' + n + '): место сбора, время и что взять (демо)',
+    toastCopied: 'Список группы скопирован', toastCopyFail: 'Скопировать не вышло: браузер не дал доступ к буферу',
+    noPrepay: ' (без предоплаты)',
+    guests: (a, k) => a + ' взр' + (k ? ' + ' + k + ' реб' : ''),
+    WD: ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'],
+    MON: ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'],
+    dLong: (x, W, M) => W[x.getDay()] + ', ' + x.getDate() + ' ' + M[x.getMonth()],
+    dDay: (x, M) => x.getDate() + ' ' + M[x.getMonth()]
+  }
+};
+
+/* Tour programme from the Pronet Travel 3-island tour. Prices, dates and capacity are demo values. */
+const TRIPS = {
+  islands: {
+    id: 'islands', adult: 900000, child: 600000, cap: 20, maxPerBooking: 20, start: '10:00',
+    vi: {
+      name: 'Tour 3 đảo: Hòn Mun, Hòn Tằm và làng chài', short: 'Tour 3 đảo', tag: 'Khởi hành 10:00',
+      facts: [[IC.clock, 'Tàu chạy 10:00'], [IC.pin, 'Cảng Nha Trang'], [IC.people, 'Tối đa 20 khách một đơn']],
+      incl: ['Hòn Mun, Hòn Tằm và làng chài', 'Ăn trưa trên tàu', 'Bảo hiểm du lịch', 'Giá trẻ em cho bé cao dưới 1m30'],
+      extra: 'Khách tự đến cảng Nha Trang, tour không đón tại khách sạn.'
+    },
+    ru: {
+      name: 'Три острова: Хон Мун, Хон Там и рыбацкая деревня', short: 'Три острова', tag: 'Выход в 10:00',
+      facts: [[IC.clock, 'Отправление в 10:00'], [IC.pin, 'Причал Нячанга'], [IC.people, 'До 20 человек в брони']],
+      incl: ['Острова Хон Мун и Хон Там, рыбацкая деревня', 'Обед на борту', 'Туристическая страховка', 'Детская цена для детей ниже 130 см'],
+      extra: 'До причала Нячанга добираетесь сами, трансфера из отеля нет.'
+    },
+    dates: [['2026-12-02', 20], ['2026-12-05', 14], ['2026-12-07', 17], ['2026-12-09', 6], ['2026-12-12', 2], ['2026-12-14', 0]]
+  }
+};
+const DEMO_NAMES = [['Анна К.', 2, 1, true], ['Сергей Б.', 2, 0, true], ['Ольга', 1, 0, false], ['Dmitry & Egor', 2, 0, true], ['Марина Л.', 2, 2, true], ['Nguyễn Minh', 1, 0, false], ['Катя', 2, 0, true], ['Алексей П.', 3, 0, true], ['Trần Lan', 1, 1, true], ['Павел', 2, 0, false]];
+const PREPAY = 0.3, RUB_RATE = 296;
+
+/* Inside Telegram: tell it the app is ready, open full height, and use the guest's Telegram language. */
+const TG = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData !== undefined ? window.Telegram.WebApp : null;
+if (TG) { try { TG.ready(); TG.expand(); } catch (_) {} }
+function pickLang() {
+  try { const s = localStorage.getItem('pt-lang'); if (s === 'vi' || s === 'ru') return s; } catch (_) {}
+  let code = navigator.language || '';
+  try { const u = TG && TG.initDataUnsafe && TG.initDataUnsafe.user; if (u && u.language_code) code = u.language_code; } catch (_) {}
+  return /^vi/i.test(code) ? 'vi' : /^ru/i.test(code) ? 'ru' : 'vi';
+}
+const S = { lang: pickLang(), mode: 'guest', screen: 'home', trip: null, date: null, adults: 2, kids: 0, name: '', contact: '', comment: '', method: null, err: '', ownerKey: null, mine: [], lastNew: null };
+const bookings = {};
+const T = () => L[S.lang];
+const TR = id => Object.assign({}, TRIPS[id], TRIPS[id][S.lang]);
+
+function key(t, d) { return t + '|' + d; }
+function seedBookings() {
+  for (const t of Object.values(TRIPS)) for (const [d, n] of t.dates) {
+    const list = []; let rem = n, i = (d.charCodeAt(9) + t.id.length) % DEMO_NAMES.length;
+    while (rem > 0) {
+      const [nm, a, k, paid] = DEMO_NAMES[i % DEMO_NAMES.length];
+      const ad = Math.min(a, rem), kd = Math.min(k, rem - ad);
+      if (ad + kd === 0) break;
+      list.push({ name: nm, adults: ad, kids: kd, paid, contact: '@guest' + (100 + list.length + i), demo: true });
+      rem -= ad + kd; i++;
+    }
+    bookings[key(t.id, d)] = list;
+  }
+}
+function booked(t, d) { return (bookings[key(t, d)] || []).reduce((s, b) => s + b.adults + b.kids, 0); }
+function left(t, d) { return TRIPS[t].cap - booked(t, d); }
+
+function dt(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+function dShort(s) { const x = dt(s); return String(x.getDate()).padStart(2, '0') + '.' + String(x.getMonth() + 1).padStart(2, '0'); }
+function wd(s) { return T().WD[dt(s).getDay()]; }
+function dLong(s) { const t = T(); return S.lang === 'vi' ? t.dLong(dt(s), t.WDL) : t.dLong(dt(s), t.WD, t.MON); }
+function dPrev(s) { const x = dt(s); x.setDate(x.getDate() - 1); return T().dDay(x, T().MON); }
+function vnd(n) { return Math.round(n).toLocaleString(T().locale) + ' ₫'; }
+function rub(n) { return Math.round(n / RUB_RATE).toLocaleString(T().locale) + ' ₽'; }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function guests(a, k) { return T().guests(a, k); }
+function total() { const t = TRIPS[S.trip]; return S.adults * t.adult + S.kids * t.child; }
+function leftLabel(n) { const t = T(); return n <= 0 ? [t.leftNone, 'none'] : n <= 4 ? [t.leftLow(n), 'low'] : [t.leftFree(n), '']; }
+function method() { return S.method || (S.lang === 'ru' ? 'sbp' : 'vietqr'); }
+
+const app = document.getElementById('app');
+function bar(title, sub, back) {
+  return '<div class="bar">' + (back ? '<button class="icon-btn" data-go="' + back + '" aria-label="' + T().back + '">' + IC.back + '</button>' : '') +
+    '<h1>' + esc(title) + (sub ? '<span class="sub">' + esc(sub) + '</span>' : '') + '</h1></div>';
+}
+
+function vHome() {
+  const L1 = T();
+  const cards = Object.keys(TRIPS).map(id => {
+    const t = TR(id), free = t.dates.filter(([d]) => left(id, d) > 0);
+    const next = free.length ? L1.nextFree(dLong(free[0][0])) : L1.noneFree;
+    return '<button class="trip" data-trip="' + id + '"><div class="art"><canvas data-wave="' + id + '" aria-hidden="true"></canvas><span class="tag">' + t.tag + '</span></div>' +
+      '<div class="txt"><div class="row"><h3>' + t.name + '</h3></div>' +
+      '<div class="row"><span class="price">' + vnd(t.adult) + '</span><span class="muted small">' + L1.perPerson + '</span></div>' +
+      '<p class="small muted">' + next + '</p></div></button>';
+  }).join('');
+  return bar(L1.appTitle, L1.appSub) +
+    '<div class="body screen"><p class="muted small">' + L1.homeIntro + '</p>' + cards +
+    '<div class="card"><p class="small"><b>' + L1.contactTitle + '</b></p><p class="small">' + L1.contactLine + '</p><p class="small muted">' + L1.siteLine + '</p></div></div>';
+}
+
+function vTrip() {
+  const L1 = T(), t = TR(S.trip);
+  const chips = t.dates.map(([d]) => {
+    const n = left(t.id, d), [lab, cls] = leftLabel(n);
+    return '<button class="chip" data-date="' + d + '" aria-pressed="' + (S.date === d) + '"' + (n <= 0 ? ' disabled' : '') + '><b>' + dShort(d) + '</b><span>' + wd(d) + '</span><span class="left ' + cls + '">' + lab + '</span></button>';
+  }).join('');
+  return bar(t.short, vnd(t.adult) + ' ' + L1.perPerson, 'home') +
+    '<div class="body screen"><h3>' + t.name + '</h3><div class="facts">' + t.facts.map(f => '<span>' + f[0] + f[1] + '</span>').join('') + '</div>' +
+    '<div class="stack"><h2>' + L1.incl + '</h2><ul class="list">' + t.incl.map(x => '<li>' + x + '</li>').join('') + '</ul><p class="small muted">' + t.extra + '</p></div>' +
+    '<div class="stack"><h2>' + L1.date + '</h2><div class="dates">' + chips + '</div></div></div>' +
+    '<div class="foot"><button class="primary" data-go="guests"' + (S.date ? '' : ' disabled') + '>' + (S.date ? L1.next(dLong(S.date)) : L1.pickDate) + '</button></div>';
+}
+
+function vGuests() {
+  const L1 = T(), t = TR(S.trip), max = Math.min(left(t.id, S.date), t.maxPerBooking), used = S.adults + S.kids;
+  return bar(L1.whoGoes, dLong(S.date) + ', ' + t.start, 'trip') +
+    '<div class="body screen"><div>' +
+    '<div class="line-row"><div><b>' + L1.adults + '</b><p class="small muted">' + vnd(t.adult) + '</p></div><div class="stepper"><button data-step="adults:-1" aria-label="' + L1.lessA + '"' + (S.adults <= 1 ? ' disabled' : '') + '>' + IC.minus + '</button><output>' + S.adults + '</output><button data-step="adults:1" aria-label="' + L1.moreA + '"' + (used >= max ? ' disabled' : '') + '>' + IC.plus + '</button></div></div>' +
+    '<div class="line-row"><div><b>' + L1.kids + '</b><p class="small muted">' + vnd(t.child) + ' · ' + L1.kidsNote + '</p></div><div class="stepper"><button data-step="kids:-1" aria-label="' + L1.lessK + '"' + (S.kids <= 0 ? ' disabled' : '') + '>' + IC.minus + '</button><output>' + S.kids + '</output><button data-step="kids:1" aria-label="' + L1.moreK + '"' + (used >= max ? ' disabled' : '') + '>' + IC.plus + '</button></div></div>' +
+    '</div><p class="small muted">' + L1.freeOnDate(left(t.id, S.date)) + '</p>' +
+    '<label class="f" for="f-name">' + L1.name + '<input class="t" id="f-name" autocomplete="name" placeholder="' + L1.namePh + '" value="' + esc(S.name) + '"></label>' +
+    '<label class="f" for="f-contact">' + L1.contact + '<input class="t" id="f-contact" placeholder="' + L1.contactPh + '" value="' + esc(S.contact) + '"></label>' +
+    '<label class="f" for="f-comment">' + L1.comment + '<textarea class="t" id="f-comment" placeholder="' + L1.commentPh + '">' + esc(S.comment) + '</textarea></label>' +
+    (S.err ? '<p class="err" role="alert">' + L1[S.err] + '</p>' : '') +
+    '<div class="card"><div class="sum"><span>' + guests(S.adults, S.kids) + '</span><span>' + vnd(total()) + '</span></div><div class="sum"><span class="muted">' + L1.prepayNow(PREPAY * 100) + '</span><span>' + vnd(total() * PREPAY) + '</span></div><div class="sum"><span class="muted">' + L1.restOnBoard + '</span><span>' + vnd(total() * (1 - PREPAY)) + '</span></div></div></div>' +
+    '<div class="foot"><button class="primary" data-go="pay">' + L1.toPrepay(vnd(total() * PREPAY)) + '</button></div>';
+}
+
+function vPay() {
+  const L1 = T(), p = total() * PREPAY, m = method();
+  return bar(L1.prepay, guests(S.adults, S.kids) + ' · ' + dLong(S.date), 'guests') +
+    '<div class="body screen"><div class="card"><div class="sum total"><span>' + L1.payNow + '</span><span>' + (m === 'sbp' ? rub(p) : vnd(p)) + '</span></div>' +
+    (m === 'sbp' ? '<p class="small muted">' + L1.rateNote(vnd(p), RUB_RATE) + '</p>' : '') + '</div>' +
+    '<div class="methods"><button class="method" data-method="sbp" aria-pressed="' + (m === 'sbp') + '"><b>' + L1.sbp + '</b><span>' + L1.sbpSub + '</span></button>' +
+    '<button class="method" data-method="vietqr" aria-pressed="' + (m === 'vietqr') + '"><b>' + L1.vietqr + '</b><span>' + L1.vietqrSub + '</span></button></div>' +
+    '<div class="qr"><canvas id="qr" width="29" height="29" aria-label="' + L1.qrAria + '"></canvas><p>' + L1.qrNote + '</p></div>' +
+    '<p class="small muted">' + L1.payRest(vnd(total() * (1 - PREPAY))) + '</p></div>' +
+    '<div class="foot"><button class="primary" data-go="confirm">' + L1.paidBtn + '</button></div>';
+}
+
+function vDone() {
+  const L1 = T(), b = S.mine[S.mine.length - 1], t = TR(b.trip);
+  return bar(L1.confirmed, '', null) +
+    '<div class="body screen center"><div class="done-ico">' + IC.check + '</div><h3>' + L1.waitYou(dLong(b.date)) + '</h3>' +
+    '<p class="muted">' + L1.bookingNo + '</p><p class="code">' + b.code + '</p>' +
+    '<div class="card" style="text-align:left"><div class="sum"><span class="muted">' + L1.tour + '</span><span>' + t.short + '</span></div><div class="sum"><span class="muted">' + L1.start + '</span><span>' + t.start + '</span></div><div class="sum"><span class="muted">' + L1.guestsL + '</span><span>' + guests(b.adults, b.kids) + '</span></div><div class="sum"><span class="muted">' + L1.prepaid + '</span><span>' + vnd(b.sum * PREPAY) + '</span></div><div class="sum"><span class="muted">' + L1.onBoard + '</span><span>' + vnd(b.sum * (1 - PREPAY)) + '</span></div></div>' +
+    '<div class="msg" style="text-align:left"><span class="from">' + IC.bell + ' ' + L1.botRemind + '</span>' + L1.remindText(dPrev(b.date)) + '</div></div>' +
+    '<div class="foot"><button class="ghost" id="to-owner">' + L1.seeOwner + '</button><button class="primary" data-go="home">' + L1.done + '</button></div>';
+}
+
+function vOwner() {
+  const L1 = T(), all = [];
+  for (const t of Object.values(TRIPS)) for (const [d] of t.dates) all.push([t.id, d]);
+  if (!S.ownerKey) S.ownerKey = S.lastNew || key('islands', '2026-12-05');
+  const [tid, d] = S.ownerKey.split('|'), t = TR(tid), list = bookings[S.ownerKey] || [];
+  const n = booked(tid, d), price = b => b.adults * t.adult + b.kids * t.child;
+  const paid = list.filter(b => b.paid).reduce((s, b) => s + price(b) * PREPAY, 0);
+  const sumAll = list.reduce((s, b) => s + price(b), 0);
+  const chips = all.map(([ti, dd]) => '<button class="chip" data-okey="' + key(ti, dd) + '" aria-pressed="' + (S.ownerKey === key(ti, dd)) + '"><b>' + dShort(dd) + '</b><span>' + wd(dd) + '</span><span class="left ' + (left(ti, dd) <= 0 ? 'none' : '') + '">' + booked(ti, dd) + ' / ' + TRIPS[ti].cap + '</span></button>').join('');
+  const fresh = S.mine.length ? S.mine[S.mine.length - 1] : null;
+  const banner = fresh ? '<div class="msg"><span class="from">' + IC.bell + ' ' + L1.newBooking + '</span>' + L1.newText(esc(fresh.name), guests(fresh.adults, fresh.kids), TR(fresh.trip).short, dLong(fresh.date), vnd(fresh.sum * PREPAY)) + '</div>' : '';
+  const rows = list.length ? list.map(b => '<div class="guest"><span class="nm">' + esc(b.name) + (b.fresh ? ' <span class="pill new">' + L1.pillNew + '</span>' : '') + '</span>' +
+    '<span class="pill ' + (b.paid ? 'ok' : 'wait') + '">' + (b.paid ? L1.pillPaid : L1.pillWait) + '</span>' +
+    '<span class="meta">' + guests(b.adults, b.kids) + ' · ' + esc(b.contact || L1.noContact) + (b.comment ? ' · ' + esc(b.comment) : '') + '</span></div>').join('') : '<p class="empty">' + L1.emptyList + '</p>';
+  const plain = v => vnd(v).replace(' ₫', '');
+  return bar(L1.ownerTitle, L1.ownerSub, null) +
+    '<div class="body screen">' + banner +
+    '<div class="stack"><h2>' + L1.departures + '</h2><div class="dates">' + chips + '</div></div>' +
+    '<div class="stack"><h3>' + t.short + ', ' + dLong(d) + ', ' + t.start + '</h3><div class="meter" role="img" aria-label="' + L1.occupiedAria(n, t.cap) + '"><i style="width:' + Math.min(100, n / t.cap * 100) + '%"></i></div></div>' +
+    '<div class="stats"><div class="stat"><b>' + n + ' / ' + t.cap + '</b><span>' + L1.statSeats + '</span></div><div class="stat"><b>' + plain(paid) + '</b><span>' + L1.statPaid + '</span></div><div class="stat"><b>' + plain(sumAll - paid) + '</b><span>' + L1.statDue + '</span></div></div>' +
+    '<div class="stack"><h2>' + L1.groupList + '</h2><div>' + rows + '</div></div>' +
+    '<div class="actions"><button class="ghost" id="remind"' + (list.length ? '' : ' disabled') + '>' + IC.bell + ' ' + L1.remindAll + '</button><button class="ghost" id="copy"' + (list.length ? '' : ' disabled') + '>' + IC.copy + ' ' + L1.copyList + '</button></div>' +
+    '<p class="small muted">' + L1.ownerFoot + '</p></div>';
+}
+
+function render() {
+  const L1 = T();
+  document.documentElement.lang = S.lang; document.title = L1.docTitle;
+  document.getElementById('note').textContent = L1.note;
+  document.getElementById('mode-seg').setAttribute('aria-label', L1.modeGroup);
+  const mg = document.getElementById('m-guest'), mo = document.getElementById('m-owner');
+  mg.textContent = L1.modeGuest; mo.textContent = L1.modeOwner;
+  mg.setAttribute('aria-pressed', S.mode === 'guest'); mo.setAttribute('aria-pressed', S.mode === 'owner');
+  document.getElementById('l-vi').setAttribute('aria-pressed', S.lang === 'vi');
+  document.getElementById('l-ru').setAttribute('aria-pressed', S.lang === 'ru');
+  app.innerHTML = S.mode === 'owner' ? vOwner() : ({ home: vHome, trip: vTrip, guests: vGuests, pay: vPay, done: vDone }[S.screen] || vHome)();
+  app.querySelectorAll('canvas[data-wave]').forEach(drawWave);
+  const q = document.getElementById('qr'); if (q) drawQR(q);
+  bindInputs();
+}
+
+function bindInputs() {
+  const n = document.getElementById('f-name'), c = document.getElementById('f-contact'), m = document.getElementById('f-comment');
+  if (n) n.addEventListener('input', e => { S.name = e.target.value; });
+  if (c) c.addEventListener('input', e => { S.contact = e.target.value; });
+  if (m) m.addEventListener('input', e => { S.comment = e.target.value; });
+}
+
+function go(to) {
+  if (to === 'pay') {
+    if (!S.name.trim()) { S.err = 'errName'; render(); document.getElementById('f-name').focus(); return; }
+    if (!S.contact.trim()) { S.err = 'errContact'; render(); document.getElementById('f-contact').focus(); return; }
+  }
+  S.err = '';
+  if (to === 'confirm') {
+    const code = 'PT-' + S.date.slice(8, 10) + S.date.slice(5, 7) + '-' + String(1000 + Math.floor(Math.random() * 9000));
+    const b = { trip: S.trip, date: S.date, adults: S.adults, kids: S.kids, name: S.name.trim(), code, sum: total() };
+    S.mine.push(b);
+    const k = key(S.trip, S.date);
+    (bookings[k] || (bookings[k] = [])).forEach(x => x.fresh = false);
+    bookings[k].unshift({ name: b.name, adults: b.adults, kids: b.kids, paid: true, contact: S.contact.trim(), comment: S.comment.trim(), fresh: true });
+    S.lastNew = k; S.ownerKey = k;
+    to = 'done';
+  }
+  if (to === 'home') { S.trip = null; S.date = null; S.adults = 2; S.kids = 0; S.name = ''; S.contact = ''; S.comment = ''; S.method = null; }
+  S.screen = to; render(); app.scrollIntoView({ block: 'nearest' });
+}
+
+app.addEventListener('click', e => {
+  const el = e.target.closest('button'); if (!el || el.disabled) return;
+  if (el.dataset.trip) { S.trip = el.dataset.trip; S.date = null; const free = TRIPS[S.trip].dates.find(([d]) => left(S.trip, d) > 0); if (free) S.date = free[0]; S.screen = 'trip'; render(); return; }
+  if (el.dataset.date) { S.date = el.dataset.date; const mx = Math.min(left(S.trip, S.date), TRIPS[S.trip].maxPerBooking); S.adults = Math.max(1, Math.min(S.adults, mx)); S.kids = Math.max(0, Math.min(S.kids, mx - S.adults)); render(); return; }
+  if (el.dataset.step) { const [f, dlt] = el.dataset.step.split(':'); S[f] += Number(dlt); render(); return; }
+  if (el.dataset.method) { S.method = el.dataset.method; render(); return; }
+  if (el.dataset.okey) { S.ownerKey = el.dataset.okey; render(); return; }
+  if (el.dataset.go) { go(el.dataset.go); return; }
+  if (el.id === 'to-owner') { setMode('owner'); return; }
+  if (el.id === 'remind') { const l = bookings[S.ownerKey] || []; toast(T().toastRemind(l.length)); return; }
+  if (el.id === 'copy') {
+    const L1 = T(), [tid, d] = S.ownerKey.split('|'), t = TR(tid);
+    const txt = t.short + ', ' + dLong(d) + ', ' + t.start + '\n' + (bookings[S.ownerKey] || []).map((b, i) => (i + 1) + '. ' + b.name + ' — ' + guests(b.adults, b.kids) + (b.paid ? '' : L1.noPrepay)).join('\n');
+    try { navigator.clipboard.writeText(txt).then(() => toast(L1.toastCopied), () => toast(L1.toastCopyFail)); } catch (_) { toast(L1.toastCopyFail); }
+  }
+});
+
+function setMode(m) { S.mode = m; render(); }
+function setLang(l) { S.lang = l; try { localStorage.setItem('pt-lang', l); } catch (_) {} render(); }
+document.getElementById('m-guest').addEventListener('click', () => setMode('guest'));
+document.getElementById('m-owner').addEventListener('click', () => setMode('owner'));
+document.getElementById('l-vi').addEventListener('click', () => setLang('vi'));
+document.getElementById('l-ru').addEventListener('click', () => setLang('ru'));
+
+let tT;
+function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.hidden = false; clearTimeout(tT); tT = setTimeout(() => el.hidden = true, 2600); }
+
+function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function drawWave(cv) {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  cv.width = Math.max(1, r.width * dpr); cv.height = Math.max(1, r.height * dpr);
+  const c = cv.getContext('2d'); c.scale(dpr, dpr);
+  const w = r.width, h = r.height, seed = 0.4;
+  c.fillStyle = cssVar('--sea-tint'); c.fillRect(0, 0, w, h);
+  c.fillStyle = cssVar('--line');
+  for (let k = 0; k < 3; k++) { const x = w * (0.45 + k * 0.17 + seed * 0.03), bw = 46 - k * 9; c.beginPath(); c.ellipse(x, h * 0.55, bw, 14 - k * 2, 0, Math.PI, 0); c.fill(); }
+  for (let Ly = 0; Ly < 3; Ly++) {
+    c.fillStyle = cssVar('--sea'); c.globalAlpha = 0.55 + Ly * 0.2;
+    c.beginPath(); c.moveTo(0, h);
+    for (let x = 0; x <= w; x += 4) c.lineTo(x, h * (0.56 + Ly * 0.13) + Math.sin(x / (26 + Ly * 9) + seed + Ly) * (3 + Ly));
+    c.lineTo(w, h); c.fill();
+  }
+  c.globalAlpha = 1;
+}
+function drawQR(cv) {
+  const c = cv.getContext('2d'), n = 29; let s = 7;
+  const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  c.fillStyle = '#fff'; c.fillRect(0, 0, n, n); c.fillStyle = '#10202a';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (rnd() > 0.52) c.fillRect(x, y, 1, 1);
+  const finder = (ox, oy) => { c.fillStyle = '#fff'; c.fillRect(ox - 1, oy - 1, 9, 9); c.fillStyle = '#10202a'; c.fillRect(ox, oy, 7, 7); c.fillStyle = '#fff'; c.fillRect(ox + 1, oy + 1, 5, 5); c.fillStyle = '#10202a'; c.fillRect(ox + 2, oy + 2, 3, 3); };
+  finder(0, 0); finder(n - 7, 0); finder(0, n - 7);
+}
+
+seedBookings();
+render();
+window.addEventListener('resize', () => app.querySelectorAll('canvas[data-wave]').forEach(drawWave));
+}
+</script>
+</body>
+</html>
