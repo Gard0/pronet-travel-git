@@ -66,6 +66,7 @@ os.makedirs(OUT)
 shutil.copytree('site2/img', OUT + '/img')
 shutil.copy('site2/_headers', OUT + '/_headers')
 shutil.copytree('site2/fonts', OUT + '/fonts')
+shutil.copytree('site2/booking', OUT + '/booking')   # Telegram mini app for booking (standalone page)
 from PIL import Image
 from grade import grade
 for fn in os.listdir(OUT + '/img'):
