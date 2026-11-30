@@ -191,6 +191,8 @@ const L = {
     tour: 'Tour', start: 'Khởi hành', guestsL: 'Khách', prepaid: 'Đã cọc', onBoard: 'Trả trên tàu',
     botRemind: 'Bot sẽ nhắc bạn', remindText: d => 'Ngày ' + d + ' lúc 18:00 bot gửi điểm hẹn ở cảng Nha Trang, đồ cần mang theo và số Zalo ' + PHONE + '.',
     seeOwner: 'Xem Pronet Travel nhận được gì', done: 'Xong',
+    sendSending: 'Đang gửi đơn cho Pronet Travel…', sendSent: 'Đã gửi đơn cho Pronet Travel trên Telegram.',
+    sendFailed: 'Chưa gửi được đơn. Hãy nhắn Zalo ' + PHONE + ' kèm mã đặt chỗ.', sendDemo: 'Mở trong Telegram thì đơn mới được gửi cho Pronet Travel.',
     ownerTitle: 'Đặt chỗ · Pronet Travel', ownerSub: 'chỉ bạn thấy', newBooking: 'Đặt chỗ mới',
     newText: (nm, g, t, d, p) => nm + ', ' + g + ' · ' + t + ', ' + d + '. Đã nhận cọc ' + p + '.',
     departures: 'Các chuyến', occupiedAria: (n, c) => 'Đã đặt ' + n + ' trên ' + c,
@@ -234,6 +236,8 @@ const L = {
     tour: 'Прогулка', start: 'Начало', guestsL: 'Гости', prepaid: 'Предоплата', onBoard: 'На борту',
     botRemind: 'Бот напомнит', remindText: d => d + ' в 18:00 пришлём место сбора на причале Нячанга, что взять с собой и номер Zalo ' + PHONE + '.',
     seeOwner: 'Посмотреть, что увидел Pronet Travel', done: 'Готово',
+    sendSending: 'Отправляем бронь в Pronet Travel…', sendSent: 'Бронь отправлена в Pronet Travel в Telegram.',
+    sendFailed: 'Бронь не отправилась. Напишите в Zalo ' + PHONE + ' и укажите номер брони.', sendDemo: 'Бронь уходит в Pronet Travel, только если открыть приложение в Telegram.',
     ownerTitle: 'Брони · Pronet Travel', ownerSub: 'видно только вам', newBooking: 'Новая бронь',
     newText: (nm, g, t, d, p) => nm + ', ' + g + ' · ' + t + ', ' + d + '. Предоплата ' + p + ' пришла.',
     departures: 'Выходы', occupiedAria: (n, c) => 'Занято ' + n + ' из ' + c,
@@ -386,6 +390,7 @@ function vDone() {
   return bar(L1.confirmed, '', null) +
     '<div class="body screen center"><div class="done-ico">' + IC.check + '</div><h3>' + L1.waitYou(dLong(b.date)) + '</h3>' +
     '<p class="muted">' + L1.bookingNo + '</p><p class="code">' + b.code + '</p>' +
+    '<p class="small ' + (b.send === 'failed' ? 'err' : 'muted') + '" role="status">' + ({ sending: L1.sendSending, sent: L1.sendSent, failed: L1.sendFailed, demo: L1.sendDemo }[b.send] || '') + '</p>' +
     '<div class="card" style="text-align:left"><div class="sum"><span class="muted">' + L1.tour + '</span><span>' + t.short + '</span></div><div class="sum"><span class="muted">' + L1.start + '</span><span>' + t.start + '</span></div><div class="sum"><span class="muted">' + L1.guestsL + '</span><span>' + guests(b.adults, b.kids) + '</span></div><div class="sum"><span class="muted">' + L1.prepaid + '</span><span>' + vnd(b.sum * PREPAY) + '</span></div><div class="sum"><span class="muted">' + L1.onBoard + '</span><span>' + vnd(b.sum * (1 - PREPAY)) + '</span></div></div>' +
     '<div class="msg" style="text-align:left"><span class="from">' + IC.bell + ' ' + L1.botRemind + '</span>' + L1.remindText(dPrev(b.date)) + '</div></div>' +
     '<div class="foot"><button class="ghost" id="to-owner">' + L1.seeOwner + '</button><button class="primary" data-go="home">' + L1.done + '</button></div>';
@@ -453,6 +458,7 @@ function go(to) {
     (bookings[k] || (bookings[k] = [])).forEach(x => x.fresh = false);
     bookings[k].unshift({ name: b.name, adults: b.adults, kids: b.kids, paid: true, contact: S.contact.trim(), comment: S.comment.trim(), fresh: true });
     S.lastNew = k; S.ownerKey = k;
+    sendBooking(b, S.contact.trim(), S.comment.trim());
     to = 'done';
   }
   if (to === 'home') { S.trip = null; S.date = null; S.adults = 2; S.kids = 0; S.name = ''; S.contact = ''; S.comment = ''; S.method = null; }
@@ -475,6 +481,18 @@ app.addEventListener('click', e => {
     try { navigator.clipboard.writeText(txt).then(() => toast(L1.toastCopied), () => toast(L1.toastCopyFail)); } catch (_) { toast(L1.toastCopyFail); }
   }
 });
+
+/* Send the booking to /api/booking, which checks Telegram's signature and posts it to the owner's group. */
+function sendBooking(b, contact, comment) {
+  const initData = TG && TG.initData;
+  if (!initData) { b.send = 'demo'; return; }
+  b.send = 'sending';
+  const payload = { initData, booking: { trip: b.trip, date: b.date, adults: b.adults, kids: b.kids, name: b.name, contact, comment, code: b.code, lang: S.lang } };
+  fetch('/api/booking', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) })
+    .then(r => r.json().catch(() => ({})).then(j => r.ok && j.ok))
+    .catch(() => false)
+    .then(ok => { b.send = ok ? 'sent' : 'failed'; if (S.mode === 'guest' && S.screen === 'done') render(); });
+}
 
 function setMode(m) { S.mode = m; render(); }
 function setLang(l) { S.lang = l; try { localStorage.setItem('pt-lang', l); } catch (_) {} render(); }
