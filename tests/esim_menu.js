@@ -2,7 +2,7 @@
 const { chromium, devices } = require('playwright');
 const BASE = process.argv[2] || 'http://localhost:8772';
 (async () => {
-  const b = await chromium.launch(); let fail = 0; const ok = (c, m) => { if (!c) { fail++; console.log('FAIL', m); } };
+  const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {}); let fail = 0; const ok = (c, m) => { if (!c) { fail++; console.log('FAIL', m); } };
   for (const [name, o] of [['iphone', devices['iPhone 13']], ['desktop', { viewport: { width: 1280, height: 860 } }]]) {
     const c = await b.newContext(o), p = await c.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.route('**/*', r => { const u = r.request().url(); if (/pronetservicesvn\.com\/(vi\/)?esim/.test(u)) return r.fulfill({ status: 200, contentType: 'text/html', body: '<h1>eSIM shop stub</h1>' }); if (/google|gtm/.test(u)) return r.abort(); return r.continue(); });

@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const BASE = process.argv[2] || 'http://localhost:8772';
 (async () => {
-  const b = await chromium.launch(); let fail = 0;
+  const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {}); let fail = 0;
   const ok = (c, m) => { if (!c) { fail++; console.log('FAIL', m); } };
   for (const lang of ['ru', 'en', 'fr', 'vi']) for (const [w, h, mob] of [[320, 640, true], [393, 852, true], [1280, 860, false]]) {
     const tag = `${lang}@${w}`;

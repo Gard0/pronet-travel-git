@@ -4,7 +4,7 @@ const BASE = process.argv[2] || 'http://localhost:8772';
 const LANGS = (process.argv[3] || 'ru,en,fr,vi').split(',');
 const WIDTHS = [320, 375, 414, 768, 1024, 1280];
 (async () => {
-  const b = await chromium.launch(); const report = {};
+  const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {}); const report = {};
   for (const lang of LANGS) for (const w of WIDTHS) {
     const c = await b.newContext({ viewport: { width: w, height: 900 }, isMobile: w < 700, hasTouch: w < 700, deviceScaleFactor: 1 });
     const p = await c.newPage(); await p.route('**/*', r => /google|gtm/.test(r.request().url()) ? r.abort() : r.continue());

@@ -604,6 +604,11 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
   .q-field select{display:block;width:100%;min-height:50px;border:1.5px solid #d8d0c2;background:#fff;border-radius:12px;padding:12px 40px 12px 14px;font-size:16px;line-height:24px;color:var(--navy);-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23946c2c' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
   .q-field select:focus{outline:none;border-color:var(--sand);box-shadow:0 0 0 3px rgba(201,166,107,.25)}
   .q-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ts-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:6px}
+  .ts-links .ts-more{margin:0}
+  .ts-share{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1.5px solid var(--line);border-radius:999px;background:#fff;color:var(--navy);font:inherit;font-size:15px;cursor:pointer}
+  .ts-share:hover{border-color:var(--sand)}
+  .ts-share:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
   .q-cash{margin:4px 0 14px;padding:11px 14px;border-radius:12px;background:var(--paper);border:1px solid var(--line);color:var(--navy);font-size:14px;line-height:1.45}
   .q-done{text-align:center;padding:10px 0 4px}
   .q-done svg{width:72px;height:72px;margin:0 auto 12px;display:block}
@@ -1287,7 +1292,10 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
         </div>
         <h4 data-i18n="det.note">Важно знать</h4>
         <p class="ts-note" id="d-note"></p>
-        <a class="ts-more" id="d-more" href="#tours" data-i18n="det.full">Полная программа на странице</a>
+        <div class="ts-links">
+          <a class="ts-more" id="d-more" href="#tours" data-i18n="det.full">Полная программа на странице</a>
+          <button type="button" class="ts-share" id="d-share"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="det.share">Поделиться</span></button>
+        </div>
       </div>
     </div>
     <div class="ts-bar">
@@ -1420,6 +1428,8 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "esim.newtab": "Открыть в новой вкладке", "esim.loading": "Загружаем магазин eSIM…", "esim.slow": "Магазин не открылся внутри страницы. Откройте его в новой вкладке.",
       "esim.title": "eSIM для Вьетнама", "esim.text": "Мобильный интернет сразу после прилёта: QR-код на почту, ваш номер остаётся. Пакеты Viettel и Mobifone от 185 000 ₫.", "esim.btn": "Выбрать eSIM",
       "det.full": "Открыть страницу тура →", "det.prev": "Предыдущее фото", "det.next": "Следующее фото", "det.close": "Закрыть", "det.photo": "Фото",
+      "det.share": "Поделиться",
+      "det.copied": "Ссылка скопирована",
       "det.more": "Подробнее", "det.prog": "Программа", "det.incl": "Входит в стоимость", "det.extra": "Оплачивается отдельно", "det.note": "Важно знать", "det.approx": "Время примерное.",
       "x1.tag": "Делюкс",
       "x1.title": "Бай Транх, рыбацкая деревня и Коралловая бухта",
@@ -1630,6 +1640,8 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "esim.newtab": "Open in a new tab", "esim.loading": "Loading the eSIM shop…", "esim.slow": "The shop did not open inside this page. Open it in a new tab.",
       "esim.title": "eSIM for Vietnam", "esim.text": "Mobile data as soon as you land: QR code by email, keep your own number. Viettel and Mobifone plans from 185,000 ₫.", "esim.btn": "Choose an eSIM",
       "det.full": "Open the tour page →", "det.prev": "Previous photo", "det.next": "Next photo", "det.close": "Close", "det.photo": "Photo",
+      "det.share": "Share",
+      "det.copied": "Link copied",
       "det.more": "Details", "det.prog": "Programme", "det.incl": "Included", "det.extra": "Not included", "det.note": "Good to know", "det.approx": "Times are approximate.",
       "x1.tag": "Deluxe",
       "x1.title": "Bai Tranh, fishing village & Coral Bay",
@@ -1868,6 +1880,8 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "esim.newtab": "Ouvrir dans un nouvel onglet", "esim.loading": "Chargement de la boutique eSIM…", "esim.slow": "La boutique ne s'est pas ouverte dans la page. Ouvrez-la dans un nouvel onglet.",
       "esim.title": "eSIM pour le Vietnam", "esim.text": "Internet mobile dès l'arrivée : QR code par e-mail, vous gardez votre numéro. Forfaits Viettel et Mobifone dès 185 000 ₫.", "esim.btn": "Choisir une eSIM",
       "det.full": "Ouvrir la page de l'excursion →", "det.prev": "Photo précédente", "det.next": "Photo suivante", "det.close": "Fermer", "det.photo": "Photo",
+      "det.share": "Partager",
+      "det.copied": "Lien copié",
       "det.more": "Détails", "det.prog": "Programme", "det.incl": "Inclus", "det.extra": "Non inclus", "det.note": "Bon à savoir", "det.approx": "Horaires indicatifs.",
       "x1.tag": "Deluxe",
       "x1.title": "Bai Tranh, village de pêcheurs et baie de Corail",
@@ -2082,6 +2096,8 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "esim.newtab": "Mở trong tab mới", "esim.loading": "Đang tải cửa hàng eSIM…", "esim.slow": "Cửa hàng chưa mở được trong trang. Hãy mở trong tab mới.",
       "esim.title": "eSIM cho Việt Nam", "esim.text": "Có mạng ngay khi đến nơi: mã QR gửi qua email, giữ nguyên số điện thoại. Gói Viettel, Mobifone từ 185.000 ₫.", "esim.btn": "Chọn eSIM",
       "det.full": "Mở trang tour →", "det.prev": "Ảnh trước", "det.next": "Ảnh tiếp", "det.close": "Đóng", "det.photo": "Ảnh",
+      "det.share": "Chia sẻ",
+      "det.copied": "Đã sao chép liên kết",
       "det.more": "Chi tiết", "det.prog": "Lịch trình", "det.incl": "Giá bao gồm", "det.extra": "Không bao gồm", "det.note": "Lưu ý", "det.approx": "Thời gian chỉ mang tính tham khảo.",
       "x1.tag": "Deluxe",
       "x1.title": "Bãi Tranh, làng chài và Vịnh San Hô",
@@ -2469,7 +2485,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
     if (!I18N[l]) return;
     lang = l;
     try { localStorage.setItem("pronet-lang", l); } catch (e) {}
-    try { if (/^https?:$/.test(location.protocol) && history.replaceState) history.replaceState(null, "", "/" + l + "/" + location.hash); } catch (e) {}
+    try { if (/^https?:$/.test(location.protocol) && history.replaceState) history.replaceState(history.state, "", dCur && !$("#det").hidden ? "/" + l + "/tours/" + SLUGS[dCur] + "/" : "/" + l + "/" + location.hash); } catch (e) {}
     renderStatic();
     renderDynamic();
     renderPromo();
@@ -2597,7 +2613,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
     li($("#d-incl"), c.incl);
     li($("#d-extra"), c.extra); $("#d-extra-box").hidden = !c.extra.length;
     $("#d-note").textContent = c.note;
-    $("#d-more").setAttribute("href", (location.pathname.indexOf("/" + lang + "/") === 0 ? "" : "/" + lang + "/") + "tours/" + SLUGS[dCur] + "/");
+    $("#d-more").setAttribute("href", tourPath(dCur));
     $("#d-price").textContent = tx(t.price); $("#d-pp").textContent = tx(t.pp);
   }
   function galCount() {
@@ -2615,12 +2631,17 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
     if (on) { dScrollY = window.scrollY; b.style.position = "fixed"; b.style.top = -dScrollY + "px"; b.style.left = "0"; b.style.right = "0"; document.documentElement.classList.add("modal-open"); }
     else { b.style.position = b.style.top = b.style.left = b.style.right = ""; document.documentElement.classList.remove("modal-open"); var h = document.documentElement, sb = h.style.scrollBehavior; h.style.scrollBehavior = "auto"; window.scrollTo(0, dScrollY); h.style.scrollBehavior = sb; }
   }
+  // the address bar shows the tour's own page (/ru/tours/<slug>/), never "#tour-x5":
+  // Instagram, Facebook and some messengers read "#..." as a hashtag and cut the link there
+  function tourPath(id) { return "/" + lang + "/tours/" + SLUGS[id] + "/"; }
+  function homePath() { return "/" + lang + "/"; }
   function openDet(id, opener, fromHash) {
     if (!TS[id]) return;
     dCur = id; dLast = opener || null; closeMenu();
     renderDet();
     try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}   // we put the page back ourselves
-    if (!fromHash) { try { history.pushState({ ts: id }, "", "#tour-" + id); dPushed = true; } catch (e) { dPushed = false; } }
+    if (!fromHash) { try { history.pushState({ ts: id }, "", tourPath(id)); dPushed = true; } catch (e) { dPushed = false; } }
+    else { try { history.replaceState({ ts: id }, "", tourPath(id)); } catch (e) {} }   // an old #tour-x5 link: show the clean address
     dm.hidden = false; lockScroll(true); updateSticky();
     $("#d-scroll").scrollTop = 0; $("#d-track").scrollLeft = 0; galCount();
     setTimeout(function () { try { dm.querySelector(".ts-card").focus({ preventScroll: true }); } catch (e) {} }, 30);
@@ -2635,12 +2656,12 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
   }
   function closeDet() {
     if (dPushed) { dPushed = false; history.back(); return; }   // popstate hides it
-    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    try { history.replaceState(null, "", homePath() + location.search); } catch (e) {}
     hideDet();
   }
   window.addEventListener("popstate", function () {
-    var m = /^#tour-([a-z0-9]+)$/.exec(location.hash);
-    if (m && TS[m[1]]) { if (dm.hidden || dCur !== m[1]) openDet(m[1], null, true); dPushed = true; return; }
+    var st = history.state, m = /^#tour-([a-z0-9]+)$/.exec(location.hash), id = st && st.ts ? st.ts : m && m[1];
+    if (id && TS[id]) { if (dm.hidden || dCur !== id) openDet(id, null, true); dPushed = true; return; }
     dPushed = false; hideDet();
   });
   // ---- eSIM shop (our own site) inside the page; the link still opens a new tab with Ctrl/Cmd-click ----
@@ -2689,6 +2710,18 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
   $$("[data-dclose]", dm).forEach(function (b) { b.addEventListener("click", closeDet); });
 
   $("#d-book").addEventListener("click", function (e) { e.preventDefault(); dPendingBook = dCur; closeDet(); });
+  // share: the phone's own share sheet when there is one, otherwise copy the clean link
+  $("#d-share").addEventListener("click", function () {
+    var url = location.origin + tourPath(dCur), title = $("#d-title").textContent, lab = $("#d-share span");
+    function copied() { lab.textContent = tx("det.copied"); setTimeout(function () { lab.textContent = tx("det.share"); }, 2200); }
+    function copy() {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(copied, function () { window.prompt(tx("det.share"), url); });
+      else window.prompt(tx("det.share"), url);
+    }
+    track("share_tour", { tour: dCur });
+    if (navigator.share) navigator.share({ title: title, url: url }).catch(function (e) { if (e && e.name !== "AbortError") copy(); });
+    else copy();
+  });
   document.addEventListener("keydown", function (e) {
     if (dm.hidden) return;
     if (e.key === "Escape") { e.preventDefault(); closeDet(); }
