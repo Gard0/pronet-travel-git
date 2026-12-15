@@ -6,6 +6,7 @@ Source of the landing page (4 languages: VI, EN, FR, RU).
 - `build.py` — builds static language pages `/`, `/ru/`, `/en/`, `/fr/`, `/vi/` into `build/` (WebP images, fonts, SEO)
 - `grade.py` — shared colour grading for photos
 - `tourpages.py` — one page per tour and language (`/ru/tours/<slug>/` …), built from the same data as the tour window on the main page
+- `bot.py`, `site2/bot.js` — chat assistant on every page (RU, EN, FR, VI): answers from the page's own prices, programmes and FAQ; other questions go to the Netlify form `contact` with source "Chat bot"
 
 Build: `pip install pillow && python3 build.py`, then deploy the `build/` folder to Netlify (project calm-frangipane-d75ca6).
 
@@ -24,4 +25,5 @@ Start a local server on the build (`python3 -m http.server 8772 --directory buil
 - `node tests/perf.js http://localhost:8772/ru/` — FCP / LCP / CLS / KB on a throttled phone
 - `node tests/tourpages.js` — all 40 tour pages: no errors, no sideways scroll, images, booking form, links
 - `node tests/esim_menu.js` — eSIM window, menu closes when booking opens
+- `node tests/bot.js` — chat assistant: answers, hand-off form, phone and desktop layout
 - `node tests/typo.js`, `node tests/words.js` — line breaks: hanging short words, buttons on 2 lines, words split across lines

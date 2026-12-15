@@ -284,6 +284,7 @@ def page(tid, lang, d, data, ctx):
   });
 })();
 </script>
+<script defer src="/bot.js"></script>
 </body>
 </html>
 ''' % dict(lang=lang, head_title=html.escape(head_title), head_title_a=ea(head_title), desc=ea(desc), url=url, alts=alts, og=og, fonts=ctx['fonts'](lang), gtm=ctx['gtm'],
