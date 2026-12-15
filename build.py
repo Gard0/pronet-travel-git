@@ -112,6 +112,7 @@ def page(lang, key, url):
     for b in ['ru', 'en', 'fr', 'vi']:   # pressed state of the language buttons
         body = body.replace('data-lang="%s" aria-pressed="%s"' % (b, 'true' if b == 'ru' else 'false'),
                             'data-lang="%s" aria-pressed="%s"' % (b, 'true' if b == lang else 'false'))
+    script = script.replace('</body>', '<script defer src="/bot.js"></script>\n</body>')   # chat assistant
     return body + script
 
 if os.path.exists(OUT): shutil.rmtree(OUT)
@@ -155,6 +156,12 @@ for tid, slug in tourpages.SLUG.items():
         os.makedirs('%s/%s/tours/%s' % (OUT, l, slug), exist_ok=True)
         open('%s/%s/tours/%s/index.html' % (OUT, l, slug), 'w', encoding='utf-8').write(tourpages.page(tid, l, D[l], TDATA, CTX))
     TOUR_URLS.append(slug)
+# chat assistant: one script, one data file per language (loaded when a guest opens the chat)
+import bot
+shutil.copy('site2/bot.js', OUT + '/bot.js')
+os.makedirs(OUT + '/bot')
+for l in ['ru', 'en', 'fr', 'vi']:
+    json.dump(bot.data(l, D[l], src, FAQ, TDATA), open('%s/bot/%s.json' % (OUT, l), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 # sitemap with language alternates, robots.txt
 import datetime
 today = datetime.date.today().isoformat()
