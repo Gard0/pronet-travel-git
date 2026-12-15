@@ -13,7 +13,7 @@ const BASE = process.argv[2] || 'http://localhost:8772';
     await p.click('#esim-link'); await p.waitForTimeout(700);
     const st = await p.evaluate(() => ({ open: !document.getElementById('esim-modal').hidden, hash: location.hash, src: (document.querySelector('#es-body iframe') || {}).src, wait: document.getElementById('es-wait').hidden,
       frame: (() => { const r = document.querySelector('#es-body iframe').getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })() }));
-    ok(st.open && st.hash === '#esim' && /esim$/.test(st.src) && st.wait && st.frame[1] > 300, `${name} esim open ${JSON.stringify(st)}`);
+    ok(st.open && st.hash === '#esim' && /esim#catalog$/.test(st.src) && st.wait && st.frame[1] > 300, `${name} esim open ${JSON.stringify(st)}`);
     const fr = p.frames().find(f => f !== p.mainFrame() && /esim/.test(f.url())); const html = fr ? await fr.content() : 'no frame ' + p.frames().map(f => f.url()); ok(/stub/.test(html), `${name} iframe content ${html.slice(0, 120)}`);
     await p.screenshot({ path: `/tmp/esim_${name}.png` });
     await p.goBack(); await p.waitForTimeout(400);

@@ -2489,6 +2489,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
     renderStatic();
     renderDynamic();
     renderPromo();
+    esimHrefs();
     if (typeof observeReveals === "function") observeReveals();
   }
 
@@ -2666,7 +2667,10 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
   });
   // ---- eSIM shop (our own site) inside the page; the link still opens a new tab with Ctrl/Cmd-click ----
   var em = $("#esim-modal"), eLast = null, ePushed = false, eTimer = null;
-  function esimUrl() { return "https://pronetservicesvn.com/" + (lang === "vi" ? "vi/" : "") + "esim"; }
+  // the shop has its own page per language (English has no prefix); #catalog opens it at the tariffs block.
+  // A prefixed address always wins over the language the shop remembered in its i18n_redirected cookie.
+  function esimUrl() { return "https://pronetservicesvn.com/" + (lang === "en" ? "" : lang + "/") + "esim#catalog"; }
+  function esimHrefs() { var u = esimUrl(); $("#esim-link").setAttribute("href", u); $("#es-open").setAttribute("href", u); }   // Ctrl-click and "new tab" get the same page
   function openEsim(opener, fromHash) {
     eLast = opener || null; closeMenu();
     var body = $("#es-body"), f = body.querySelector("iframe"), url = esimUrl();
@@ -2929,6 +2933,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
   renderStatic();
   renderDynamic();
   renderPromo();
+  esimHrefs();
 
   // ---- opened with #anchor: the browser jumps before the tours/FAQ are rendered and images sized,
   //      so re-align to the target once after render and once after load ----
@@ -3010,7 +3015,10 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
     io.observe(box);
   } else load();
   var es = document.getElementById("esim-link");
-  function esim() { if (es) es.href = "https://pronetservicesvn.com/" + (document.documentElement.lang === "vi" ? "vi/" : "") + "esim"; }
+  function esim() {   // same rule as esimUrl() above: the shop's page in the site language, opened at the tariffs
+    var l = (document.documentElement.lang || "en").slice(0, 2);
+    if (es) es.href = "https://pronetservicesvn.com/" + (l === "en" || !/^(ru|fr|vi)$/.test(l) ? "" : l + "/") + "esim#catalog";
+  }
   esim(); new MutationObserver(esim).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   new MutationObserver(function () { var f = box.querySelector("iframe"); if (f && f.src !== src()) f.src = src(); })
     .observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
