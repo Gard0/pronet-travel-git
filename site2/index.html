@@ -2485,7 +2485,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
     if (!I18N[l]) return;
     lang = l;
     try { localStorage.setItem("pronet-lang", l); } catch (e) {}
-    try { if (/^https?:$/.test(location.protocol) && history.replaceState) history.replaceState(history.state, "", dCur && !$("#det").hidden ? "/" + l + "/tours/" + SLUGS[dCur] + "/" : "/" + l + "/" + location.hash); } catch (e) {}
+    try { if (/^https?:$/.test(location.protocol) && history.replaceState) history.replaceState(history.state, "", dCur && !$("#det").hidden ? "/" + l + "/tours/" + SLUGS[dCur] + "/" + location.search : "/" + l + "/" + location.search + location.hash); } catch (e) {}
     renderStatic();
     renderDynamic();
     renderPromo();
@@ -2641,8 +2641,8 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
     dCur = id; dLast = opener || null; closeMenu();
     renderDet();
     try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}   // we put the page back ourselves
-    if (!fromHash) { try { history.pushState({ ts: id }, "", tourPath(id)); dPushed = true; } catch (e) { dPushed = false; } }
-    else { try { history.replaceState({ ts: id }, "", tourPath(id)); } catch (e) {} }   // an old #tour-x5 link: show the clean address
+    if (!fromHash) { try { history.pushState({ ts: id }, "", tourPath(id) + location.search); dPushed = true; } catch (e) { dPushed = false; } }
+    else { try { history.replaceState({ ts: id }, "", tourPath(id) + location.search); } catch (e) {} }   // an old #tour-x5 link (ads, QR codes): clean address, UTM tags kept
     dm.hidden = false; lockScroll(true); updateSticky();
     $("#d-scroll").scrollTop = 0; $("#d-track").scrollLeft = 0; galCount();
     setTimeout(function () { try { dm.querySelector(".ts-card").focus({ preventScroll: true }); } catch (e) {} }, 30);
@@ -2664,6 +2664,8 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
     var st = history.state, m = /^#tour-([a-z0-9]+)$/.exec(location.hash), id = st && st.ts ? st.ts : m && m[1];
     if (id && TS[id]) { if (dm.hidden || dCur !== id) openDet(id, null, true); dPushed = true; return; }
     dPushed = false; hideDet();
+    // the language was switched while the tour was open: Back lands on the old language's address, so fix it
+    if (location.pathname.indexOf("/" + lang + "/") !== 0) { try { history.replaceState(null, "", homePath() + location.search + location.hash); } catch (e) {} }
   });
   // ---- eSIM shop (our own site) inside the page; the link still opens a new tab with Ctrl/Cmd-click ----
   var em = $("#esim-modal"), eLast = null, ePushed = false, eTimer = null;

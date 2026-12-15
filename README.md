@@ -20,6 +20,7 @@ Start a local server on the build (`python3 -m http.server 8772 --directory buil
 
 - `node tests/sheet.js` — every tour card opens its window on desktop, iPhone and Android; gallery, Back button, deep links (`#tour-sea`), booking hand-off
 - `node tests/regress.js` — 4 languages × 3 widths: no sideways scroll, no broken images, no JS errors, anchors, quick booking
+- `node tests/oldlinks.js` — links already on flyers, QR codes and ads (`/ru/#tour-x5`, with `?utm_…` tags) still open the right tour; UTM tags survive
 - `node tests/perf.js http://localhost:8772/ru/` — FCP / LCP / CLS / KB on a throttled phone
 - `node tests/tourpages.js` — all 40 tour pages: no errors, no sideways scroll, images, booking form, links
 - `node tests/esim_menu.js` — eSIM window, menu closes when booking opens
