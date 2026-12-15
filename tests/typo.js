@@ -16,7 +16,10 @@ const WIDTHS = [320, 375, 414, 768, 1024, 1280];
       const vis = e => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && !e.closest('[hidden],#det,#quick,#esim-modal,.marquee,[aria-hidden="true"]'); };
       document.querySelectorAll('.btn, button, .chip b, .tag, .ts-facts li, .lang button').forEach(e => {
         if (!vis(e)) return; const lh = parseFloat(getComputedStyle(e).lineHeight) || parseFloat(getComputedStyle(e).fontSize) * 1.3;
-        const range = document.createRange(); range.selectNodeContents(e); const lines = new Set([...range.getClientRects()].map(r => Math.round(r.top))).size;
+        // text only (an icon beside the label is not a second line); tops closer than half a line are one line
+        const tops = []; const tw = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let tn;
+        while ((tn = tw.nextNode())) { if (!tn.textContent.trim()) continue; const rg = document.createRange(); rg.selectNodeContents(tn); [...rg.getClientRects()].forEach(r => { if (r.width > 0) tops.push(r.top); }); }
+        tops.sort((x, y) => x - y); const lines = tops.reduce((n, t, i) => n + (i && t - tops[i - 1] > lh / 2 ? 1 : 0), tops.length ? 1 : 0);
         if (lines > 1 && e.textContent.trim()) out.btn.push(e.textContent.trim().slice(0, 40));
       });
       document.querySelectorAll('h1,h2,h3,p,li,a,span,b,small,label,summary').forEach(e => {

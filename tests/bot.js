@@ -10,7 +10,7 @@ const Q = {
 };
 const flat = s => s.replace(/ /g, ' ');
 (async () => {
-  const b = await chromium.launch(); let fail = 0, n = 0;
+  const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {}); let fail = 0, n = 0;
   const ok = (c, m) => { n++; if (!c) { fail++; console.log('FAIL', m); } };
   for (const lang of Object.keys(Q)) for (const [w, h, mob] of [[320, 640, true], [393, 852, true], [1280, 860, false]]) for (const path of ['', 'tours/ganh-nhay-secret-cove/']) {
     const tag = `${lang}@${w}/${path}`;
