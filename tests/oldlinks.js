@@ -16,6 +16,9 @@ const CASES = [
   ['/ru/' + Q + '#tours', '/ru/' + Q + '#tours', ''],
   ['/ru/tours/hon-mun-hon-tam-mud-baths/' + Q, '/ru/tours/hon-mun-hon-tam-mud-baths/' + Q, ''],
   ['/ru/#tour-zzz', '/ru/#tour-zzz', ''],
+  // printed business card (Dec 2026): me-qr.com/awktmeo4 and me-qr.com/i7sak9cq send people here, no tags
+  ['/ru/tours/nha-trang-bay-boat-tour/', '/ru/tours/nha-trang-bay-boat-tour/', ''],
+  ['/ru/tours/hon-mun-hon-tam-mud-baths/', '/ru/tours/hon-mun-hon-tam-mud-baths/', ''],
 ];
 (async () => {
   const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {}); let fail = 0;
