@@ -604,6 +604,20 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
   .q-field select{display:block;width:100%;min-height:50px;border:1.5px solid #d8d0c2;background:#fff;border-radius:12px;padding:12px 40px 12px 14px;font-size:16px;line-height:24px;color:var(--navy);-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23946c2c' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
   .q-field select:focus{outline:none;border-color:var(--sand);box-shadow:0 0 0 3px rgba(201,166,107,.25)}
   .q-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .q-format{margin:0 0 14px}
+  .q-format-l{display:block;font-size:13.5px;font-weight:700;margin-bottom:6px;color:var(--navy)}
+  .q-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .q-seg label{position:relative;cursor:pointer}
+  .q-seg input{position:absolute;opacity:0;pointer-events:none}
+  .q-seg span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:46px;padding:8px 10px;border:1.5px solid #d8d0c2;border-radius:12px;background:#fff;color:var(--navy);font-size:15px;line-height:1.25}
+  .q-seg input:checked + span{border-color:var(--sand-dark);background:var(--paper);font-weight:700}
+  .q-seg input:focus-visible + span{outline:2px solid var(--sand);outline-offset:2px}
+  .q-format-note{margin:8px 0 0;font-size:14px;line-height:1.45;color:var(--navy)}
+  .q-format-note.warn{color:#a3361f;font-weight:600}
+  .ts-private{margin:18px 0 4px;padding:14px 16px;border-radius:14px;background:var(--paper);border:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
+  .ts-private p{margin:0;flex:1 1 260px;color:var(--navy);line-height:1.45}
+  .ts-private .btn{min-height:44px;padding:0 20px;background:#fff;color:var(--navy);border:1.5px solid var(--sand-dark);box-shadow:none}
+  .ts-private .btn:hover{background:var(--cream)}
   .ts-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:6px}
   .ts-links .ts-more{margin:0}
   .ts-share{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1.5px solid var(--line);border-radius:999px;background:#fff;color:var(--navy);font:inherit;font-size:15px;cursor:pointer}
@@ -1145,6 +1159,8 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
     <div class="contact-grid">
       <form class="lead-form" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" id="lead-form">
         <input type="hidden" name="form-name" value="contact">
+        <!-- fields sent by the quick booking window and the tour pages: Netlify drops any field not declared here ("message" is the textarea below) -->
+        <input type="hidden" name="adults"><input type="hidden" name="children"><input type="hidden" name="hotel"><input type="hidden" name="format">
         <p class="hp" aria-hidden="true"><label>Don’t fill this out: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
 
         <div class="field">
@@ -1292,6 +1308,10 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
         </div>
         <h4 data-i18n="det.note">Важно знать</h4>
         <p class="ts-note" id="d-note"></p>
+        <div class="ts-private" id="d-private" hidden>
+          <p id="d-private-t"></p>
+          <button type="button" class="btn btn-line" id="d-private-b" data-i18n="pv.cta">Выбрать этот вариант</button>
+        </div>
         <div class="ts-links">
           <a class="ts-more" id="d-more" href="#tours" data-i18n="det.full">Полная программа на странице</a>
           <button type="button" class="ts-share" id="d-share"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="det.share">Поделиться</span></button>
@@ -1325,6 +1345,14 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
           <label class="chip chip-x" hidden><input type="radio" name="q-tour" value="x3"><span><b data-i18n="x3.title">VinWonders Нячанг</b><small data-i18n="x3.price">1 850 000 ₫</small></span></label>
           <label class="chip chip-x" hidden><input type="radio" name="q-tour" value="x4"><span><b data-i18n="x4.title">Таиланд: открытие страны</b><small data-i18n="x4.price">9 500 000 ₫</small></span></label>
         </fieldset>
+        <div class="q-format" id="q-format" hidden>
+          <span class="q-format-l" data-i18n="pv.label">Формат</span>
+          <div class="q-seg" role="radiogroup">
+            <label><input type="radio" name="q-fmt" value="group" checked><span data-i18n="pv.group">Сборная группа</span></label>
+            <label><input type="radio" name="q-fmt" value="private"><span id="q-fmt-priv">Своя лодка</span></label>
+          </div>
+          <p class="q-format-note" id="q-fmt-note" hidden></p>
+        </div>
         <label class="q-field"><span data-i18n="q.date">Дата выезда</span><input id="q-date" name="date" type="date" required autocomplete="off"></label>
         <div class="q-row">
           <label class="q-field"><span data-i18n="q.adults">Взрослые</span><select id="q-adults" name="adults"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10+</option></select></label>
@@ -1429,6 +1457,16 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "esim.title": "eSIM для Вьетнама", "esim.text": "Мобильный интернет сразу после прилёта: QR-код на почту, ваш номер остаётся. Пакеты Viettel и Mobifone от 185 000 ₫.", "esim.btn": "Выбрать eSIM",
       "det.full": "Открыть страницу тура →", "det.prev": "Предыдущее фото", "det.next": "Следующее фото", "det.close": "Закрыть", "det.photo": "Фото",
       "det.share": "Поделиться",
+      "pv.label": "Формат",
+      "pv.group": "Сборная группа",
+      "pv.sea": "Своя лодка",
+      "pv.x5": "Своя компания",
+      "pv.sea.note": "Лодка только для вашей компании. От 7 000 000 ₫ за всю лодку, точную цену подтвердим в мессенджере.",
+      "pv.x5.note": "Только ваша компания, от 4 человек: 1 250 000 ₫ с человека.",
+      "pv.min": "Для своей компании нужно от 4 человек.",
+      "pv.sea.offer": "Хотите лодку только для своих? От 7 000 000 ₫ за всю лодку.",
+      "pv.x5.offer": "Можно поехать только своей компанией, от 4 человек: 1 250 000 ₫ с человека.",
+      "pv.cta": "Выбрать этот вариант",
       "det.copied": "Ссылка скопирована",
       "det.more": "Подробнее", "det.prog": "Программа", "det.incl": "Входит в стоимость", "det.extra": "Оплачивается отдельно", "det.note": "Важно знать", "det.approx": "Время примерное.",
       "x1.tag": "Делюкс",
@@ -1641,6 +1679,16 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "esim.title": "eSIM for Vietnam", "esim.text": "Mobile data as soon as you land: QR code by email, keep your own number. Viettel and Mobifone plans from 185,000 ₫.", "esim.btn": "Choose an eSIM",
       "det.full": "Open the tour page →", "det.prev": "Previous photo", "det.next": "Next photo", "det.close": "Close", "det.photo": "Photo",
       "det.share": "Share",
+      "pv.label": "Format",
+      "pv.group": "Shared group",
+      "pv.sea": "Private boat",
+      "pv.x5": "Private group",
+      "pv.sea.note": "The boat is just for your group. From 7,000,000 ₫ for the whole boat; we confirm the exact price in the messenger.",
+      "pv.x5.note": "Just your group, 4 people or more: 1,250,000 ₫ per person.",
+      "pv.min": "A private group needs at least 4 people.",
+      "pv.sea.offer": "Want the boat just for your group? From 7,000,000 ₫ for the whole boat.",
+      "pv.x5.offer": "You can go with just your own group of 4 or more: 1,250,000 ₫ per person.",
+      "pv.cta": "Choose this option",
       "det.copied": "Link copied",
       "det.more": "Details", "det.prog": "Programme", "det.incl": "Included", "det.extra": "Not included", "det.note": "Good to know", "det.approx": "Times are approximate.",
       "x1.tag": "Deluxe",
@@ -1881,6 +1929,16 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "esim.title": "eSIM pour le Vietnam", "esim.text": "Internet mobile dès l'arrivée : QR code par e-mail, vous gardez votre numéro. Forfaits Viettel et Mobifone dès 185 000 ₫.", "esim.btn": "Choisir une eSIM",
       "det.full": "Ouvrir la page de l'excursion →", "det.prev": "Photo précédente", "det.next": "Photo suivante", "det.close": "Fermer", "det.photo": "Photo",
       "det.share": "Partager",
+      "pv.label": "Formule",
+      "pv.group": "Groupe partagé",
+      "pv.sea": "Bateau privatisé",
+      "pv.x5": "Groupe privé",
+      "pv.sea.note": "Le bateau rien que pour votre groupe. À partir de 7 000 000 ₫ pour tout le bateau ; nous confirmons le prix exact par messagerie.",
+      "pv.x5.note": "Uniquement votre groupe, à partir de 4 personnes : 1 250 000 ₫ par personne.",
+      "pv.min": "Un groupe privé compte au moins 4 personnes.",
+      "pv.sea.offer": "Envie d’un bateau rien que pour vous ? À partir de 7 000 000 ₫ pour tout le bateau.",
+      "pv.x5.offer": "Possible en groupe privé, à partir de 4 personnes : 1 250 000 ₫ par personne.",
+      "pv.cta": "Choisir cette formule",
       "det.copied": "Lien copié",
       "det.more": "Détails", "det.prog": "Programme", "det.incl": "Inclus", "det.extra": "Non inclus", "det.note": "Bon à savoir", "det.approx": "Horaires indicatifs.",
       "x1.tag": "Deluxe",
@@ -2097,6 +2155,16 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "esim.title": "eSIM cho Việt Nam", "esim.text": "Có mạng ngay khi đến nơi: mã QR gửi qua email, giữ nguyên số điện thoại. Gói Viettel, Mobifone từ 185.000 ₫.", "esim.btn": "Chọn eSIM",
       "det.full": "Mở trang tour →", "det.prev": "Ảnh trước", "det.next": "Ảnh tiếp", "det.close": "Đóng", "det.photo": "Ảnh",
       "det.share": "Chia sẻ",
+      "pv.label": "Hình thức",
+      "pv.group": "Ghép đoàn",
+      "pv.sea": "Thuê riêng tàu",
+      "pv.x5": "Nhóm riêng",
+      "pv.sea.note": "Tàu chỉ dành cho nhóm của bạn. Từ 7.000.000 ₫ cho cả tàu, giá chính xác sẽ xác nhận qua tin nhắn.",
+      "pv.x5.note": "Chỉ nhóm của bạn, từ 4 người: 1.250.000 ₫ mỗi người.",
+      "pv.min": "Nhóm riêng cần ít nhất 4 người.",
+      "pv.sea.offer": "Muốn thuê riêng tàu cho nhóm mình? Từ 7.000.000 ₫ cho cả tàu.",
+      "pv.x5.offer": "Có thể đi riêng nhóm từ 4 người: 1.250.000 ₫ mỗi người.",
+      "pv.cta": "Chọn hình thức này",
       "det.copied": "Đã sao chép liên kết",
       "det.more": "Chi tiết", "det.prog": "Lịch trình", "det.incl": "Giá bao gồm", "det.extra": "Không bao gồm", "det.note": "Lưu ý", "det.approx": "Thời gian chỉ mang tính tham khảo.",
       "x1.tag": "Deluxe",
@@ -2530,7 +2598,23 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
   }
   // ---- quick booking modal: every "book" button opens it; the full form stays as a fallback ----
   var modal = $("#quick"), qForm = $("#q-form"), qMsg = $("#q-msg"), lastFocus = null, sentOnce = false;
-  function openQuick(tour) {
+  // tours that can also be booked privately; "en" is what lands in the booking you receive
+  var PRIVATE = {
+    sea: { label: "pv.sea", note: "pv.sea.note", offer: "pv.sea.offer", min: 0, en: "PRIVATE BOAT (from 7,000,000 VND per boat)" },
+    x5:  { label: "pv.x5", note: "pv.x5.note", offer: "pv.x5.offer", min: 4, en: "PRIVATE GROUP (4+ people, 1,250,000 VND per person)" }
+  };
+  function qGuests() { return (parseInt($("#q-adults").value, 10) || 0) + (parseInt($("#q-children").value, 10) || 0); }
+  function syncFmt() {
+    var tour = (qForm.querySelector('input[name="q-tour"]:checked') || {}).value, p = PRIVATE[tour], box = $("#q-format"), note = $("#q-fmt-note");
+    box.hidden = !p;
+    if (!p) { qForm.querySelector('input[name="q-fmt"][value="group"]').checked = true; return; }
+    $("#q-fmt-priv").textContent = tx(p.label);
+    var priv = qForm.querySelector('input[name="q-fmt"][value="private"]').checked, short = priv && p.min && qGuests() < p.min;
+    note.hidden = !priv; note.textContent = priv ? tx(p.note) + (short ? " " + tx("pv.min") : "") : "";
+    note.classList.toggle("warn", !!short);
+  }
+  qForm.addEventListener("change", function (e) { if (/^(q-tour|q-fmt)$/.test(e.target.name) || /^q-(adults|children)$/.test(e.target.id)) syncFmt(); });
+  function openQuick(tour, fmt) {
     closeMenu();
     $$(".chip-x", qForm).forEach(function (c) { c.hidden = !(tour && c.querySelector("input").value === tour); });
     if (/^(sea|cove|honmun|x\d)$/.test(tour || "")) { var r = qForm.querySelector('input[value="' + tour + '"]'); if (r) r.checked = true; }
@@ -2538,6 +2622,9 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
     $("#q-step1").hidden = false; $("#q-done").hidden = true; qMsg.textContent = ""; qMsg.className = "form-msg";
     var td = new Date(), pad = function (v) { return String(v).padStart(2, "0"); };
     $("#q-date").min = td.getFullYear() + "-" + pad(td.getMonth() + 1) + "-" + pad(td.getDate());   // no past dates
+    qForm.querySelector('input[name="q-fmt"][value="' + (fmt === "private" && PRIVATE[tour] ? "private" : "group") + '"]').checked = true;
+    if (fmt === "private" && PRIVATE[tour] && PRIVATE[tour].min && qGuests() < PRIVATE[tour].min) $("#q-adults").value = String(PRIVATE[tour].min);
+    syncFmt();
     modal.hidden = false;
     document.documentElement.classList.add("modal-open");
     updateSticky();
@@ -2615,6 +2702,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
     li($("#d-extra"), c.extra); $("#d-extra-box").hidden = !c.extra.length;
     $("#d-note").textContent = c.note;
     $("#d-more").setAttribute("href", tourPath(dCur));
+    var pvo = PRIVATE[dCur]; $("#d-private").hidden = !pvo; if (pvo) $("#d-private-t").textContent = tx(pvo.offer);
     $("#d-price").textContent = tx(t.price); $("#d-pp").textContent = tx(t.pp);
   }
   function galCount() {
@@ -2652,7 +2740,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
     if (dm.hidden) return;
     dm.hidden = true; lockScroll(false); updateSticky();
     var y = dScrollY; requestAnimationFrame(function () { if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y); try { history.scrollRestoration = "auto"; } catch (e) {} });
-    if (dPendingBook) { var t = dPendingBook; dPendingBook = null; $("#f-tour").value = t; openQuick(t); track("select_tour", { tour: t, place: "tour_sheet" }); return; }
+    if (dPendingBook) { var t = dPendingBook, fm = dPendingFmt; dPendingBook = dPendingFmt = null; $("#f-tour").value = t; openQuick(t, fm); track("select_tour", { tour: t, place: fm ? "tour_sheet_private" : "tour_sheet" }); return; }
     if (dLast && dLast.focus) try { dLast.focus({ preventScroll: true }); } catch (e) {}
   }
   function closeDet() {
@@ -2715,7 +2803,9 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
   });
   $$("[data-dclose]", dm).forEach(function (b) { b.addEventListener("click", closeDet); });
 
+  var dPendingFmt = null;
   $("#d-book").addEventListener("click", function (e) { e.preventDefault(); dPendingBook = dCur; closeDet(); });
+  $("#d-private-b").addEventListener("click", function () { dPendingBook = dCur; dPendingFmt = "private"; closeDet(); });
   // share: the phone's own share sheet when there is one, otherwise copy the clean link
   $("#d-share").addEventListener("click", function () {
     var url = location.origin + tourPath(dCur), title = $("#d-title").textContent, lab = $("#d-share span");
@@ -2779,7 +2869,9 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       (!dt.value ? dt : !n.value.trim() ? n : c).focus(); return;
     }
     var tour = (qForm.querySelector('input[name="q-tour"]:checked') || {}).value || "other";
-    var body = ["form-name=contact", "bot-field=", "name=" + encodeURIComponent(n.value.trim()), "contact=" + encodeURIComponent(c.value.trim()),
+    var pv = PRIVATE[tour], priv = !!pv && qForm.querySelector('input[name="q-fmt"][value="private"]').checked;
+    if (priv && pv.min && qGuests() < pv.min) { qMsg.className = "form-msg err"; qMsg.textContent = tx("pv.min"); $("#q-adults").focus(); return; }
+    var body = ["form-name=contact", "bot-field=", "format=" + encodeURIComponent(pv ? (priv ? pv.en : "Shared group") : ""), "name=" + encodeURIComponent(n.value.trim()), "contact=" + encodeURIComponent(c.value.trim()),
       "date=" + encodeURIComponent(dt.value), "adults=" + encodeURIComponent($("#q-adults").value), "children=" + encodeURIComponent($("#q-children").value),
       "hotel=" + encodeURIComponent($("#q-hotel").value.trim()),
       "tour=" + encodeURIComponent(TOUR_EN[tour] || tour), "source=" + encodeURIComponent("Quick booking popup, site language: " + LANG_EN[lang])].join("&");
@@ -2789,7 +2881,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       .then(function (r) {
         if (!r.ok) throw new Error(r.status);
         track("generate_lead", { tour: tour, form: "quick", currency: "VND", value: PRICE[tour] || 0 });
-        sentOnce = true; qForm.reset(); qForm.querySelector('input[value="' + tour + '"]').checked = true;
+        sentOnce = true; qForm.reset(); qForm.querySelector('input[value="' + tour + '"]').checked = true; syncFmt();
         $("#q-step1").hidden = true; $("#q-done").hidden = false; confetti();
       })
       .catch(function () { qMsg.className = "form-msg err"; qMsg.textContent = tx("form.err"); })

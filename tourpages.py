@@ -132,6 +132,34 @@ PAGE_CSS = '''
   @media (max-width:600px){.tp-gal{aspect-ratio:16/10;border-radius:16px;margin:0 -4px}.tp-lead{font-size:16px}}
 '''
 
+# tours that can also be booked privately (mirrors PRIVATE in the main page script)
+PRIVATE = {
+    'sea': dict(label='pv.sea', note='pv.sea.note', offer='pv.sea.offer', min=0, en='PRIVATE BOAT (from 7,000,000 VND per boat)'),
+    'x5': dict(label='pv.x5', note='pv.x5.note', offer='pv.x5.offer', min=4, en='PRIVATE GROUP (4+ people, 1,250,000 VND per person)'),
+}
+
+
+def private_parts(tid, d):
+    """Offer box above the form, the format choice inside it, and the settings the form script needs."""
+    pv = PRIVATE.get(tid)
+    if not pv:
+        return '', '', 'null'
+    e = html.escape
+    offer = ('<div class="ts-private"><p>%s</p><a href="#book" class="btn btn-line" id="t-pv-go">%s</a></div>'
+             % (e(d[pv['offer']]), e(d['pv.cta'])))
+    guests = ''
+    if pv['min']:
+        opts = ''.join('<option>%s</option>' % v for v in ['4', '5', '6', '7', '8', '9', '10+'])
+        guests = ('<label class="q-field" id="t-pv-guests" hidden><span>%s</span><select id="t-guests">%s</select></label>'
+                  % (e(d['q.adults']) + ' + ' + e(d['q.children']).lower(), opts))
+    field = ('<div class="q-format"><span class="q-format-l">%s</span><div class="q-seg" role="radiogroup">'
+             '<label><input type="radio" name="t-fmt" value="group" checked><span>%s</span></label>'
+             '<label><input type="radio" name="t-fmt" value="private"><span>%s</span></label></div>'
+             '<p class="q-format-note" id="t-pv-note" hidden>%s</p></div>%s'
+             % (e(d['pv.label']), e(d['pv.group']), e(d[pv['label']]), e(d[pv['note']]), guests))
+    return offer, field, json.dumps(dict(en=pv['en'], min=pv['min']))
+
+
 def page(tid, lang, d, data, ctx):
     e = lambda t: html.escape(typo(t, lang), quote=False)
     ea = lambda t: html.escape(t, quote=True)
@@ -184,6 +212,7 @@ def page(tid, lang, d, data, ctx):
     langlinks = ''.join('<a href="/%s/tours/%s/" hreflang="%s"%s>%s</a>' % (l, SLUG[tid], l, ' aria-current="true" class="on"' if l == lang else '', l.upper()) for l in ['vi', 'en', 'fr', 'ru'])
     tour_en = data['TOUR_EN'].get(tid, tid)
     lang_en = {'ru': 'Russian', 'en': 'English', 'fr': 'French', 'vi': 'Vietnamese'}[lang]
+    pv_offer, pv_field, j_pv = private_parts(tid, d)
     return '''<!doctype html>
 <html lang="%(lang)s" translate="no" class="notranslate">
 <head>
@@ -241,9 +270,11 @@ def page(tid, lang, d, data, ctx):
         </div>
         <h2>%(h_note)s</h2>
         <p class="ts-note">%(note)s</p>
+        %(pv_offer)s
         <form class="tp-form" id="book" novalidate>
           <h2>%(m_title)s</h2>
           <p>%(m_lead)s</p>
+          %(pv_field)s
           <p class="tp-hp" aria-hidden="true"><label>Don’t fill this out: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
           <label class="q-field"><span>%(f_name)s</span><input id="t-name" type="text" autocomplete="name" placeholder="%(f_name_ph)s"></label>
           <label class="q-field"><span>%(f_contact)s</span><input id="t-contact" type="text" autocomplete="tel" placeholder="%(f_contact_ph)s"></label>
@@ -270,14 +301,26 @@ def page(tid, lang, d, data, ctx):
   var b = document.getElementById("burger"), m = document.getElementById("menu"), bar = document.getElementById("top-bar");
   b.addEventListener("click", function () { var o = !m.classList.contains("open"); m.classList.toggle("open", o); bar.classList.toggle("open", o); b.setAttribute("aria-expanded", String(o)); });
   var f = document.getElementById("book"), msg = document.getElementById("t-msg"), n = document.getElementById("t-name"), c = document.getElementById("t-contact");
+  var PV = %(j_pv)s;   // private option of this tour, or null
+  function syncPv() {
+    if (!PV) return;
+    var priv = f.querySelector('input[name="t-fmt"][value="private"]').checked, g = document.getElementById("t-pv-guests");
+    document.getElementById("t-pv-note").hidden = !priv; if (g) g.hidden = !priv;
+  }
+  if (PV) {
+    f.addEventListener("change", syncPv);
+    document.getElementById("t-pv-go").addEventListener("click", function () { f.querySelector('input[name="t-fmt"][value="private"]').checked = true; syncPv(); });
+  }
   f.addEventListener("submit", function (e) {
     e.preventDefault();
     if (!n.value.trim() || !c.value.trim()) { msg.className = "form-msg err"; msg.textContent = %(j_check)s; (n.value.trim() ? c : n).focus(); return; }
+    var priv = PV && f.querySelector('input[name="t-fmt"][value="private"]').checked;
     var body = ["form-name=contact", "bot-field=", "name=" + encodeURIComponent(n.value.trim()), "contact=" + encodeURIComponent(c.value.trim()),
+      "format=" + encodeURIComponent(PV ? (priv ? PV.en : "Shared group") : ""), "guests=" + encodeURIComponent(priv && PV.min ? document.getElementById("t-guests").value : ""),
       "tour=" + encodeURIComponent(%(j_tour)s), "source=" + encodeURIComponent("Tour page, site language: %(lang_en)s")].join("&");
     var btn = f.querySelector("button"); btn.disabled = true; msg.className = "form-msg"; msg.textContent = "…";
     fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body })
-      .then(function (r) { if (!r.ok) throw 0; msg.className = "form-msg ok"; msg.textContent = %(j_ok)s; f.reset();
+      .then(function (r) { if (!r.ok) throw 0; msg.className = "form-msg ok"; msg.textContent = %(j_ok)s; f.reset(); syncPv();
         try { window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: "pt_generate_lead", tour: %(j_tid)s, place: "tour_page" }); } catch (x) {} })
       .catch(function () { msg.className = "form-msg err"; msg.textContent = %(j_err)s; })
       .then(function () { btn.disabled = false; });
@@ -297,4 +340,4 @@ def page(tid, lang, d, data, ctx):
            f_contact=e(d['form.contact']), f_contact_ph=ea(d['form.contact.ph']), m_submit=e(d['m.submit']), m_note=e(d['m.note']), price=e(price), kid=e(kid),
            write=e(WORDS['write'][lang]), ico_tg=ICO_TG, others_h=e(WORDS['others'][lang]), others=others, rights=e(d['footer.rights']),
            j_check=json.dumps(d['form.check'], ensure_ascii=False), j_ok=json.dumps(d['form.ok'], ensure_ascii=False), j_err=json.dumps(d['form.err'], ensure_ascii=False),
-           j_tour=json.dumps(tour_en), j_tid=json.dumps(tid), lang_en=lang_en)
+           j_tour=json.dumps(tour_en), j_tid=json.dumps(tid), lang_en=lang_en, pv_offer=pv_offer, pv_field=pv_field, j_pv=j_pv)
