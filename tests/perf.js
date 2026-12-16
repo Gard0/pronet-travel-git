@@ -2,7 +2,7 @@
 const { chromium, devices } = require('playwright');
 (async () => {
   const url = process.argv[2] || 'http://localhost:8772/ru/';
-  const b = await chromium.launch();
+  const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
   const ctx = await b.newContext({ ...devices['iPhone 13'] });
   const p = await ctx.newPage();
   const cdp = await ctx.newCDPSession(p);

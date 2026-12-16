@@ -124,7 +124,7 @@
     if (best && !has(q, K.kids) && !has(q, K.pickup) && !(best.id === "sea" && bestFaq(q) >= 0)) return tour(best);
     if (has(q, K.kids)) return kids();
     if (has(q, K.pickup)) return pickup();
-    if (has(q, K.esim)) { say(D.ui.esim); chips([{ t: D.ui["esim.btn"], href: "https://pronetservicesvn.com/" + (D.lang === "vi" ? "vi/" : "") + "esim", pri: true }]); return; }
+    if (has(q, K.esim)) { say(D.ui.esim); chips([{ t: D.ui["esim.btn"], href: "https://pronetservicesvn.com/" + (D.lang === "en" ? "" : D.lang + "/") + "esim#catalog", pri: true }]); return; }
     if (has(q, K.human)) return human();
     var i = bestFaq(q); if (i >= 0) return faq(i);
     if (has(q, K.book)) return lead("bookform", text);

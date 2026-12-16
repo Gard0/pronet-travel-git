@@ -5,7 +5,7 @@ const BASE = process.argv[2] || 'http://localhost:8772';
 (async () => {
   const pages = [];
   for (const l of ['ru', 'en', 'fr', 'vi']) for (const s of fs.readdirSync(path.join('build', l, 'tours'))) pages.push(`/${l}/tours/${s}/`);
-  const b = await chromium.launch(); let fail = 0; const ok = (c, m) => { if (!c) { fail++; console.log('FAIL', m); } };
+  const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {}); let fail = 0; const ok = (c, m) => { if (!c) { fail++; console.log('FAIL', m); } };
   for (const [name, o] of [['iphone', devices['iPhone 13']], ['desktop', { viewport: { width: 1280, height: 860 } }]]) {
     const c = await b.newContext(o);
     for (const u of pages) {
