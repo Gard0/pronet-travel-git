@@ -5,6 +5,8 @@ Source of the landing page (4 languages: VI, EN, FR, RU).
 - `site2/index.html` — single source page with the i18n dictionary
 - `build.py` — builds static language pages `/`, `/ru/`, `/en/`, `/fr/`, `/vi/` into `build/` (WebP images, fonts, SEO)
 - `grade.py` — shared colour grading for photos
+- `tourpages.py` — one page per tour and language (`/ru/tours/<slug>/` …), built from the same data as the tour window on the main page
+- `bot.py`, `site2/bot.js` — chat assistant on every page (RU, EN, FR, VI): answers from the page's own prices, programmes and FAQ; other questions go to the Netlify form `contact` with source "Chat bot"
 
 Build: `pip install pillow && python3 build.py`, then deploy the `build/` folder to Netlify (project calm-frangipane-d75ca6).
 
@@ -20,3 +22,16 @@ Changes go through pull requests: each PR gets a Netlify deploy preview link; me
 - `netlify/functions/telegram.mjs` — `POST /api/telegram` webhook: `/book` or `/start` in a chat makes the bot reply with an "Đặt tour / Забронировать" button. `GET /api/telegram-setup` points the bot's webhook at the site that serves it and registers the command list.
 
 Netlify environment variables: `TELEGRAM_BOT_TOKEN` (secret, from @BotFather) and optionally `BOOKING_CHAT_ID` (defaults to the "Pronet Travel Test" group). After changing them, redeploy, then open `/api/telegram-setup` once on the site the bot should use.
+
+## Checks
+
+Start a local server on the build (`python3 -m http.server 8772 --directory build`), then:
+
+- `node tests/sheet.js` — every tour card opens its window on desktop, iPhone and Android; gallery, Back button, deep links (`#tour-sea`), booking hand-off
+- `node tests/regress.js` — 4 languages × 3 widths: no sideways scroll, no broken images, no JS errors, anchors, quick booking
+- `node tests/oldlinks.js` — links already on flyers, QR codes and ads (`/ru/#tour-x5`, with `?utm_…` tags) still open the right tour; UTM tags survive
+- `node tests/perf.js http://localhost:8772/ru/` — FCP / LCP / CLS / KB on a throttled phone
+- `node tests/tourpages.js` — all 40 tour pages: no errors, no sideways scroll, images, booking form, links
+- `node tests/esim_menu.js` — eSIM window, menu closes when booking opens
+- `node tests/bot.js` — chat assistant: answers, hand-off form, phone and desktop layout
+- `node tests/typo.js`, `node tests/words.js` — line breaks: hanging short words, buttons on 2 lines, words split across lines
