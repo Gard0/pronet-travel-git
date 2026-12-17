@@ -21,7 +21,7 @@ const BASE = process.argv[2] || 'http://localhost:8772';
       if (name === 'iphone' && /hon-tam-mud-baths-day/.test(u)) await p.screenshot({ path: `/tmp/tp_${u.split('/')[1]}.png` });
       if (u === '/ru/tours/hon-mun-hon-tam-mud-baths/') {
         await p.screenshot({ path: `/tmp/tp_${name}.png` });
-        await p.fill('#t-name', 'Test'); await p.fill('#t-contact', '@t'); await p.click('#book button[type=submit]'); await p.waitForTimeout(500);
+        await p.fill('#t-date', '2030-06-01'); await p.fill('#t-name', 'Test'); await p.fill('#t-contact', '@t'); await p.click('#book button[type=submit]'); await p.waitForTimeout(500);
         ok(posted && /tour=Hon%20Mun%2C%20fishing%20village%20%26%20Hon%20Tam/.test(posted) && /Tour%20page/.test(posted), `${name} form post ${posted}`);
         // every internal link resolves
         for (const h of [...new Set(st.links)].filter(h => !h.includes('#') || h.split('#')[0])) { const r = await p.request.get(BASE + h.split('#')[0]); ok(r.status() === 200, `${name} link ${h} ${r.status()}`); }

@@ -623,6 +623,15 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
   .ts-share{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1.5px solid var(--line);border-radius:999px;background:#fff;color:var(--navy);font:inherit;font-size:15px;cursor:pointer}
   .ts-share:hover{border-color:var(--sand)}
   .ts-share:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
+  .cart{margin:6px 0 14px;padding:14px 16px;border-radius:14px;background:var(--paper);border:1px solid var(--line);color:var(--navy);font-size:15px;line-height:1.4}
+  .cart-h{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sand-dark);margin-bottom:4px}
+  .cart-tour{font-weight:700;margin-bottom:8px}
+  .cart-date{font-weight:400;color:var(--muted)}
+  .cart-row{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+  .cart-sum{white-space:nowrap}
+  .cart-total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:8px;padding-top:9px;border-top:1px dashed #d8c7a4}
+  .cart-total b{font-size:21px;color:var(--sand-dark);white-space:nowrap}
+  .cart-pay{margin:8px 0 0;font-size:13px;color:var(--muted)}
   .q-cash{margin:4px 0 14px;padding:11px 14px;border-radius:12px;background:var(--paper);border:1px solid var(--line);color:var(--navy);font-size:14px;line-height:1.45}
   .q-done{text-align:center;padding:10px 0 4px}
   .q-done svg{width:72px;height:72px;margin:0 auto 12px;display:block}
@@ -1160,7 +1169,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       <form class="lead-form" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" id="lead-form">
         <input type="hidden" name="form-name" value="contact">
         <!-- fields sent by the quick booking window and the tour pages: Netlify drops any field not declared here ("message" is the textarea below) -->
-        <input type="hidden" name="adults"><input type="hidden" name="children"><input type="hidden" name="hotel"><input type="hidden" name="format">
+        <input type="hidden" name="adults"><input type="hidden" name="children"><input type="hidden" name="hotel"><input type="hidden" name="format"><input type="hidden" name="total">
         <p class="hp" aria-hidden="true"><label>Don’t fill this out: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
 
         <div class="field">
@@ -1361,7 +1370,8 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
         <label class="q-field"><span data-i18n="q.hotel">Отель или место посадки (необязательно)</span><input id="q-hotel" name="hotel" type="text" autocomplete="street-address" enterkeyhint="next" data-i18n-ph="form.hotel.ph" placeholder="Название отеля"></label>
         <label class="q-field"><span data-i18n="form.name">Имя</span><input id="q-name" type="text" autocomplete="name" enterkeyhint="next" data-i18n-ph="form.name.ph" placeholder="Как к вам обращаться"></label>
         <label class="q-field"><span data-i18n="form.contact">Телефон или Telegram / Zalo</span><input id="q-contact" type="text" autocomplete="tel" enterkeyhint="send" data-i18n-ph="form.contact.ph" placeholder="+84 … или @username"></label>
-        <p class="q-cash" data-i18n="q.cash">Оплата наличными на месте, предоплаты нет. Бронь подтвердим в Telegram или Zalo.</p>
+        <div class="cart" id="q-cart" aria-live="polite"></div>
+        <p class="q-cash" hidden data-i18n="q.cash">Оплата наличными на месте, предоплаты нет. Бронь подтвердим в Telegram или Zalo.</p>
         <button class="btn btn-sand btn-shine" type="submit" data-i18n="m.submit">Отправить заявку</button>
         <div class="form-msg" id="q-msg" role="status" aria-live="polite"></div>
         <p class="q-note" data-i18n="m.note">Контакт нужен только для связи по туру — никакого спама.</p>
@@ -1467,6 +1477,13 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "pv.sea.offer": "Хотите лодку только для своих? От 7 000 000 ₫ за всю лодку.",
       "pv.x5.offer": "Можно поехать только своей компанией, от 4 человек: 1 250 000 ₫ с человека.",
       "pv.cta": "Выбрать этот вариант",
+      "cart.h": "Ваш заказ",
+      "cart.adults": "Взрослые",
+      "cart.children": "Дети",
+      "cart.group": "Своя компания",
+      "cart.boat": "Своя лодка, вся лодка",
+      "cart.total": "Итого",
+      "cart.from": "от",
       "det.copied": "Ссылка скопирована",
       "det.more": "Подробнее", "det.prog": "Программа", "det.incl": "Входит в стоимость", "det.extra": "Оплачивается отдельно", "det.note": "Важно знать", "det.approx": "Время примерное.",
       "x1.tag": "Делюкс",
@@ -1689,6 +1706,13 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "pv.sea.offer": "Want the boat just for your group? From 7,000,000 ₫ for the whole boat.",
       "pv.x5.offer": "You can go with just your own group of 4 or more: 1,250,000 ₫ per person.",
       "pv.cta": "Choose this option",
+      "cart.h": "Your booking",
+      "cart.adults": "Adults",
+      "cart.children": "Children",
+      "cart.group": "Private group",
+      "cart.boat": "Private boat, whole boat",
+      "cart.total": "Total",
+      "cart.from": "from",
       "det.copied": "Link copied",
       "det.more": "Details", "det.prog": "Programme", "det.incl": "Included", "det.extra": "Not included", "det.note": "Good to know", "det.approx": "Times are approximate.",
       "x1.tag": "Deluxe",
@@ -1939,6 +1963,13 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "pv.sea.offer": "Envie d’un bateau rien que pour vous ? À partir de 7 000 000 ₫ pour tout le bateau.",
       "pv.x5.offer": "Possible en groupe privé, à partir de 4 personnes : 1 250 000 ₫ par personne.",
       "pv.cta": "Choisir cette formule",
+      "cart.h": "Votre réservation",
+      "cart.adults": "Adultes",
+      "cart.children": "Enfants",
+      "cart.group": "Groupe privé",
+      "cart.boat": "Bateau privatisé, tout le bateau",
+      "cart.total": "Total",
+      "cart.from": "à partir de",
       "det.copied": "Lien copié",
       "det.more": "Détails", "det.prog": "Programme", "det.incl": "Inclus", "det.extra": "Non inclus", "det.note": "Bon à savoir", "det.approx": "Horaires indicatifs.",
       "x1.tag": "Deluxe",
@@ -2165,6 +2196,13 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "pv.sea.offer": "Muốn thuê riêng tàu cho nhóm mình? Từ 7.000.000 ₫ cho cả tàu.",
       "pv.x5.offer": "Có thể đi riêng nhóm từ 4 người: 1.250.000 ₫ mỗi người.",
       "pv.cta": "Chọn hình thức này",
+      "cart.h": "Đơn đặt của bạn",
+      "cart.adults": "Người lớn",
+      "cart.children": "Trẻ em",
+      "cart.group": "Nhóm riêng",
+      "cart.boat": "Thuê riêng cả tàu",
+      "cart.total": "Tổng cộng",
+      "cart.from": "từ",
       "det.copied": "Đã sao chép liên kết",
       "det.more": "Chi tiết", "det.prog": "Lịch trình", "det.incl": "Giá bao gồm", "det.extra": "Không bao gồm", "det.note": "Lưu ý", "det.approx": "Thời gian chỉ mang tính tham khảo.",
       "x1.tag": "Deluxe",
@@ -2588,6 +2626,40 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
   // ---- analytics: GA4 events through the Google tag loaded by GTM (gtag commands in the dataLayer),
   //      plus a plain dataLayer event "pt_<name>" for custom GTM triggers ----
   var PRICE = { sea: 900000, cove: 1050000, honmun: 900000, x5: 960000, x6: 800000, x2: 1090000, x1: 640000, x7: 1010000, x3: 1850000, x4: 9500000 };
+  var KID = { honmun: 630000, x5: 670000, x6: 560000, x2: 760000, x1: 450000, x7: 710000, x3: 1350000, x4: 6700000 };   // child ticket; missing = same as adult
+  // CART START: the order summary. tourpages.py copies this block into every tour page, so keep it self-contained.
+  function cartMoney(n, l) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, { en: ",", vi: "." }[l] || "\u00a0") + "\u00a0\u20ab"; }
+  // o: { adult, kid, adults, children, per (private group price per person) + min (people paid at least) | boat (private boat from) }
+  function cartCalc(o) {
+    var a = parseInt(o.adults, 10) || 0, c = parseInt(o.children, 10) || 0, more = /\+/.test(String(o.adults) + o.children), rows = [];
+    if (o.boat) rows.push({ k: "boat", sum: o.boat });
+    else if (o.per) { var g = Math.max(a + c, o.min || 0); rows.push({ k: "group", n: g, price: o.per, sum: g * o.per }); }
+    else { rows.push({ k: "adults", n: a, price: o.adult, sum: a * o.adult }); if (c) rows.push({ k: "children", n: c, price: o.kid || o.adult, sum: c * (o.kid || o.adult) }); }
+    var total = 0; rows.forEach(function (r) { total += r.sum; });
+    return { rows: rows, total: total, from: !!o.boat || more };
+  }
+  // draws the summary into box; t(key) gives the text in the page language
+  function cartDraw(box, r, l, t, title, date) {
+    var el = function (tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+    box.textContent = "";
+    box.appendChild(el("div", "cart-h", t("cart.h")));
+    var top = el("div", "cart-tour", title); if (date) { top.appendChild(el("span", "cart-date", " · " + date)); } box.appendChild(top);
+    r.rows.forEach(function (x) {
+      var row = el("div", "cart-row"), left = el("span", null, t("cart." + x.k) + (x.n != null ? " " + x.n + " × " + cartMoney(x.price, l) : ""));
+      row.appendChild(left); row.appendChild(el("span", "cart-sum", (r.from && x.k === "boat" ? t("cart.from") + " " : "") + cartMoney(x.sum, l))); box.appendChild(row);
+    });
+    var tot = el("div", "cart-total"); tot.appendChild(el("span", null, t("cart.total")));
+    tot.appendChild(el("b", null, (r.from ? t("cart.from") + " " : "") + cartMoney(r.total, l))); box.appendChild(tot);
+    box.appendChild(el("p", "cart-pay", t("q.cash")));
+  }
+  // one line for the booking you receive, always in English
+  function cartText(r) {
+    var m = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }, parts = r.rows.map(function (x) {
+      return x.k === "boat" ? "private boat from " + m(x.sum) : (x.k === "group" ? "private group " : x.k + " ") + x.n + " x " + m(x.price) + " = " + m(x.sum);
+    });
+    return parts.join(" + ") + " | TOTAL " + (r.from ? "from " : "") + m(r.total) + " VND";
+  }
+  // CART END
   function track(name, params) {
     try {
       window.dataLayer = window.dataLayer || [];
@@ -2600,8 +2672,8 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
   var modal = $("#quick"), qForm = $("#q-form"), qMsg = $("#q-msg"), lastFocus = null, sentOnce = false;
   // tours that can also be booked privately; "en" is what lands in the booking you receive
   var PRIVATE = {
-    sea: { label: "pv.sea", note: "pv.sea.note", offer: "pv.sea.offer", min: 0, en: "PRIVATE BOAT (from 7,000,000 VND per boat)" },
-    x5:  { label: "pv.x5", note: "pv.x5.note", offer: "pv.x5.offer", min: 4, en: "PRIVATE GROUP (4+ people, 1,250,000 VND per person)" }
+    sea: { label: "pv.sea", note: "pv.sea.note", offer: "pv.sea.offer", min: 0, boat: 7000000, en: "PRIVATE BOAT (from 7,000,000 VND per boat)" },
+    x5:  { label: "pv.x5", note: "pv.x5.note", offer: "pv.x5.offer", min: 4, per: 1250000, en: "PRIVATE GROUP (4+ people, 1,250,000 VND per person)" }
   };
   function qGuests() { return (parseInt($("#q-adults").value, 10) || 0) + (parseInt($("#q-children").value, 10) || 0); }
   function syncFmt() {
@@ -2613,7 +2685,19 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
     note.hidden = !priv; note.textContent = priv ? tx(p.note) + (short ? " " + tx("pv.min") : "") : "";
     note.classList.toggle("warn", !!short);
   }
-  qForm.addEventListener("change", function (e) { if (/^(q-tour|q-fmt)$/.test(e.target.name) || /^q-(adults|children)$/.test(e.target.id)) syncFmt(); });
+  function qCart() {
+    var tour = (qForm.querySelector('input[name="q-tour"]:checked') || {}).value, box = $("#q-cart");
+    if (!PRICE[tour]) { box.hidden = true; return null; }
+    var pv = PRIVATE[tour], priv = !!pv && qForm.querySelector('input[name="q-fmt"][value="private"]').checked;
+    var r = cartCalc({ adult: PRICE[tour], kid: KID[tour], adults: $("#q-adults").value, children: $("#q-children").value,
+      per: priv && pv.per, min: pv && pv.min, boat: priv && pv.boat });
+    var dv = $("#q-date").value, date = "";
+    if (dv) { try { date = new Date(dv + "T12:00:00").toLocaleDateString({ ru: "ru-RU", en: "en-GB", fr: "fr-FR", vi: "vi-VN" }[lang], { day: "numeric", month: "long" }); } catch (e) { date = dv; } }
+    var title = (qForm.querySelector('input[name="q-tour"]:checked + span b') || {}).textContent || "";
+    box.hidden = false; cartDraw(box, r, lang, tx, title, date); return r;
+  }
+  qForm.addEventListener("change", function (e) { if (/^(q-tour|q-fmt)$/.test(e.target.name) || /^q-(adults|children)$/.test(e.target.id)) syncFmt(); qCart(); });
+  qForm.addEventListener("input", function (e) { if (e.target.id === "q-date") qCart(); });
   function openQuick(tour, fmt) {
     closeMenu();
     $$(".chip-x", qForm).forEach(function (c) { c.hidden = !(tour && c.querySelector("input").value === tour); });
@@ -2624,7 +2708,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
     $("#q-date").min = td.getFullYear() + "-" + pad(td.getMonth() + 1) + "-" + pad(td.getDate());   // no past dates
     qForm.querySelector('input[name="q-fmt"][value="' + (fmt === "private" && PRIVATE[tour] ? "private" : "group") + '"]').checked = true;
     if (fmt === "private" && PRIVATE[tour] && PRIVATE[tour].min && qGuests() < PRIVATE[tour].min) $("#q-adults").value = String(PRIVATE[tour].min);
-    syncFmt();
+    syncFmt(); qCart();
     modal.hidden = false;
     document.documentElement.classList.add("modal-open");
     updateSticky();
@@ -2871,7 +2955,8 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
     var tour = (qForm.querySelector('input[name="q-tour"]:checked') || {}).value || "other";
     var pv = PRIVATE[tour], priv = !!pv && qForm.querySelector('input[name="q-fmt"][value="private"]').checked;
     if (priv && pv.min && qGuests() < pv.min) { qMsg.className = "form-msg err"; qMsg.textContent = tx("pv.min"); $("#q-adults").focus(); return; }
-    var body = ["form-name=contact", "bot-field=", "format=" + encodeURIComponent(pv ? (priv ? pv.en : "Shared group") : ""), "name=" + encodeURIComponent(n.value.trim()), "contact=" + encodeURIComponent(c.value.trim()),
+    var cr = qCart();
+    var body = ["form-name=contact", "bot-field=", "total=" + encodeURIComponent(cr ? cartText(cr) : ""), "format=" + encodeURIComponent(pv ? (priv ? pv.en : "Shared group") : ""), "name=" + encodeURIComponent(n.value.trim()), "contact=" + encodeURIComponent(c.value.trim()),
       "date=" + encodeURIComponent(dt.value), "adults=" + encodeURIComponent($("#q-adults").value), "children=" + encodeURIComponent($("#q-children").value),
       "hotel=" + encodeURIComponent($("#q-hotel").value.trim()),
       "tour=" + encodeURIComponent(TOUR_EN[tour] || tour), "source=" + encodeURIComponent("Quick booking popup, site language: " + LANG_EN[lang])].join("&");
@@ -2881,7 +2966,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       .then(function (r) {
         if (!r.ok) throw new Error(r.status);
         track("generate_lead", { tour: tour, form: "quick", currency: "VND", value: PRICE[tour] || 0 });
-        sentOnce = true; qForm.reset(); qForm.querySelector('input[value="' + tour + '"]').checked = true; syncFmt();
+        sentOnce = true; qForm.reset(); qForm.querySelector('input[value="' + tour + '"]').checked = true; syncFmt(); qCart();
         $("#q-step1").hidden = true; $("#q-done").hidden = false; confetti();
       })
       .catch(function () { qMsg.className = "form-msg err"; qMsg.textContent = tx("form.err"); })
