@@ -46,6 +46,8 @@ def load(src):
     data['DET'] = json.loads(re.search(r'  var DET = (\{.*?\});\n', src).group(1))
     data['TS'] = jsobj(src, 'TS')
     data['PRICE'] = {k: int(v) for k, v in re.findall(r'(\w+): (\d+)', re.search(r'var PRICE = \{([^}]*)\}', src).group(1))}
+    data['KID'] = {k: int(v) for k, v in re.findall(r'(\w+): (\d+)', re.search(r'var KID = \{([^}]*)\}', src).group(1))}
+    data['CART'] = re.search(r'  // CART START.*?  // CART END', src, re.S).group(0)   # order summary code, shared with the main page
     data['TOUR_EN'] = json.loads('{' + re.sub(r'(^|,\s*)(\w+):', r'\1"\2":', re.search(r'var TOUR_EN = \{(.*?)\};', src).group(1).strip()) + '}')
     return data
 
@@ -132,6 +134,41 @@ PAGE_CSS = '''
   @media (max-width:600px){.tp-gal{aspect-ratio:16/10;border-radius:16px;margin:0 -4px}.tp-lead{font-size:16px}}
 '''
 
+# tours that can also be booked privately (mirrors PRIVATE in the main page script)
+PRIVATE = {
+    'sea': dict(label='pv.sea', note='pv.sea.note', offer='pv.sea.offer', min=0, boat=7000000, en='VIP BOAT (from 7,000,000 VND per boat)'),
+    'x5': dict(label='pv.x5', note='pv.x5.note', offer='pv.x5.offer', min=4, per=1250000, en='VIP GROUP (4+ people, 1,250,000 VND per person)'),
+}
+
+
+def private_parts(tid, d):
+    """Offer box above the form, the format choice inside it, and the settings the form script needs."""
+    pv = PRIVATE.get(tid)
+    if not pv:
+        return '', '', 'null'
+    e = html.escape
+    offer = ('<div class="ts-private"><p>%s</p><a href="#book" class="btn btn-line" id="t-pv-go">%s</a></div>'
+             % (e(d[pv['offer']]), e(d['pv.cta'])))
+    field = ('<div class="q-format"><span class="q-format-l">%s</span><div class="q-seg" role="radiogroup">'
+             '<label><input type="radio" name="t-fmt" value="group" checked><span>%s</span></label>'
+             '<label><input type="radio" name="t-fmt" value="private"><span>%s</span></label></div>'
+             '<p class="q-format-note" id="t-pv-note" hidden>%s</p></div>'
+             % (e(d['pv.label']), e(d['pv.group']), e(d[pv['label']]), e(d[pv['note']])))
+    return offer, field, json.dumps({k: pv.get(k) for k in ('en', 'min', 'per', 'boat')})
+
+
+def order_fields(d):
+    """Date and party size, as in the quick booking window on the main page."""
+    e = html.escape
+    sel = lambda i, vals, on: '<select id="%s">%s</select>' % (i, ''.join('<option%s>%s</option>' % (' selected' if v == on else '', v) for v in vals))
+    return ('<div class="q-field q-datef"><span>%s</span><button type="button" class="q-dateb" id="t-date-b" aria-expanded="false" aria-controls="t-cal">'
+            '<span class="q-dateb-l"></span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>'
+            '<input type="hidden" id="t-date"><p class="q-sched" id="t-sched" hidden></p><div class="cal" id="t-cal" hidden></div></div>'
+            '<div class="q-row"><label class="q-field"><span>%s</span>%s</label><label class="q-field"><span>%s</span>%s</label></div>'
+            % (e(d['q.date']), e(d['q.adults']), sel('t-adults', ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10+'], '2'),
+               e(d['q.children']), sel('t-children', ['0', '1', '2', '3', '4', '5', '6+'], '0')))
+
+
 def page(tid, lang, d, data, ctx):
     e = lambda t: html.escape(typo(t, lang), quote=False)
     ea = lambda t: html.escape(t, quote=True)
@@ -184,6 +221,14 @@ def page(tid, lang, d, data, ctx):
     langlinks = ''.join('<a href="/%s/tours/%s/" hreflang="%s"%s>%s</a>' % (l, SLUG[tid], l, ' aria-current="true" class="on"' if l == lang else '', l.upper()) for l in ['vi', 'en', 'fr', 'ru'])
     tour_en = data['TOUR_EN'].get(tid, tid)
     lang_en = {'ru': 'Russian', 'en': 'English', 'fr': 'French', 'vi': 'Vietnamese'}[lang]
+    pv_offer, pv_field, j_pv = private_parts(tid, d)
+    pv = PRIVATE.get(tid)
+    tkeys = ['cart.h', 'cart.adults', 'cart.children', 'cart.group', 'cart.boat', 'cart.total', 'cart.from', 'q.cash', 'pv.min',
+             'cal.pick', 'cal.days', 'cal.cutoff', 'cal.prev', 'cal.next', 'cal.late']
+    j_t = dict((k, d[k]) for k in tkeys)
+    if pv: j_t['pv.note'] = d[pv['note']]
+    j_t = json.dumps(j_t, ensure_ascii=False).replace('</', '<\\/')
+    j_price = json.dumps(dict(adult=data['PRICE'][tid], kid=data['KID'].get(tid) or data['PRICE'][tid]))
     return '''<!doctype html>
 <html lang="%(lang)s" translate="no" class="notranslate">
 <head>
@@ -241,12 +286,16 @@ def page(tid, lang, d, data, ctx):
         </div>
         <h2>%(h_note)s</h2>
         <p class="ts-note">%(note)s</p>
+        %(pv_offer)s
         <form class="tp-form" id="book" novalidate>
           <h2>%(m_title)s</h2>
           <p>%(m_lead)s</p>
+          %(pv_field)s
+          %(order)s
           <p class="tp-hp" aria-hidden="true"><label>Don’t fill this out: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
           <label class="q-field"><span>%(f_name)s</span><input id="t-name" type="text" autocomplete="name" placeholder="%(f_name_ph)s"></label>
           <label class="q-field"><span>%(f_contact)s</span><input id="t-contact" type="text" autocomplete="tel" placeholder="%(f_contact_ph)s"></label>
+          <div class="cart" id="t-cart" aria-live="polite"></div>
           <button class="btn btn-sand btn-shine" type="submit">%(m_submit)s</button>
           <div class="form-msg" id="t-msg" role="status" aria-live="polite"></div>
           <p class="q-note">%(m_note)s</p>
@@ -270,14 +319,44 @@ def page(tid, lang, d, data, ctx):
   var b = document.getElementById("burger"), m = document.getElementById("menu"), bar = document.getElementById("top-bar");
   b.addEventListener("click", function () { var o = !m.classList.contains("open"); m.classList.toggle("open", o); bar.classList.toggle("open", o); b.setAttribute("aria-expanded", String(o)); });
   var f = document.getElementById("book"), msg = document.getElementById("t-msg"), n = document.getElementById("t-name"), c = document.getElementById("t-contact");
+  var TID = %(j_tid)s, PV = %(j_pv)s, PR = %(j_price)s, T = %(j_t)s, L = "%(lang)s", TITLE = %(j_title)s;   // private option (or null), prices, texts
+  var tx = function (k) { return T[k] || ""; }, $ = function (i) { return document.getElementById(i); };
+%(cart)s
+  function isPriv() { return !!PV && f.querySelector('input[name="t-fmt"][value="private"]').checked; }
+  function people() { return (parseInt($("t-adults").value, 10) || 0) + (parseInt($("t-children").value, 10) || 0); }
+  function draw() {
+    var priv = isPriv(), short = priv && PV.min && people() < PV.min;
+    if (PV) { var nt = $("t-pv-note"); nt.hidden = !priv; nt.textContent = priv ? tx("pv.note") + (short ? " " + tx("pv.min") : "") : ""; nt.classList.toggle("warn", !!short); }
+    var r = cartCalc({ adult: PR.adult, kid: PR.kid, adults: $("t-adults").value, children: $("t-children").value, per: priv && PV.per, min: PV && PV.min, boat: priv && PV.boat });
+    var dv = $("t-date").value, date = "";
+    if (dv) { try { date = new Date(dv + "T00:00:00Z").toLocaleDateString({ ru: "ru-RU", en: "en-GB", fr: "fr-FR", vi: "vi-VN" }[L], { day: "numeric", month: "long", timeZone: "UTC" }); } catch (x) { date = dv; } }
+    cartDraw($("t-cart"), r, L, tx, TITLE, date); return r;
+  }
+  function tDays() { return SCHEDULE[TID] && !isPriv() ? SCHEDULE[TID] : null; }   // the wooden boat schedule does not apply to the private boat
+  var tCal = calendar({ btn: $("t-date-b"), input: $("t-date"), panel: $("t-cal"), sched: $("t-sched"), lang: L, t: tx, days: tDays,
+    onPick: function () { $("t-date-b").classList.remove("bad"); draw(); } });
+  f.addEventListener("change", function () { tCal.sync(); draw(); });
+  if (PV) $("t-pv-go").addEventListener("click", function () {
+    f.querySelector('input[name="t-fmt"][value="private"]').checked = true;
+    if (PV.min && people() < PV.min) $("t-adults").value = String(PV.min);
+    tCal.sync(); draw();
+  });
+  tCal.sync(); draw();   // the nearest day that fits is filled in
   f.addEventListener("submit", function (e) {
     e.preventDefault();
+    var dt = $("t-date");
+    if (!dayOk(dt.value, tDays())) { $("t-date-b").classList.add("bad"); msg.className = "form-msg err"; msg.textContent = tx("cal.late"); tCal.sync(); tCal.open(); draw(); return; }
     if (!n.value.trim() || !c.value.trim()) { msg.className = "form-msg err"; msg.textContent = %(j_check)s; (n.value.trim() ? c : n).focus(); return; }
+    var priv = isPriv();
+    if (priv && PV.min && people() < PV.min) { msg.className = "form-msg err"; msg.textContent = tx("pv.min"); $("t-adults").focus(); return; }
+    var r = draw();
     var body = ["form-name=contact", "bot-field=", "name=" + encodeURIComponent(n.value.trim()), "contact=" + encodeURIComponent(c.value.trim()),
+      "date=" + encodeURIComponent(dt.value), "adults=" + encodeURIComponent($("t-adults").value), "children=" + encodeURIComponent($("t-children").value),
+      "total=" + encodeURIComponent(cartText(r)), "format=" + encodeURIComponent(PV ? (priv ? PV.en : "Shared group") : ""),
       "tour=" + encodeURIComponent(%(j_tour)s), "source=" + encodeURIComponent("Tour page, site language: %(lang_en)s")].join("&");
     var btn = f.querySelector("button"); btn.disabled = true; msg.className = "form-msg"; msg.textContent = "…";
     fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body })
-      .then(function (r) { if (!r.ok) throw 0; msg.className = "form-msg ok"; msg.textContent = %(j_ok)s; f.reset();
+      .then(function (r) { if (!r.ok) throw 0; msg.className = "form-msg ok"; msg.textContent = %(j_ok)s; f.reset(); tCal.sync(); draw();
         try { window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: "pt_generate_lead", tour: %(j_tid)s, place: "tour_page" }); } catch (x) {} })
       .catch(function () { msg.className = "form-msg err"; msg.textContent = %(j_err)s; })
       .then(function () { btn.disabled = false; });
@@ -297,4 +376,5 @@ def page(tid, lang, d, data, ctx):
            f_contact=e(d['form.contact']), f_contact_ph=ea(d['form.contact.ph']), m_submit=e(d['m.submit']), m_note=e(d['m.note']), price=e(price), kid=e(kid),
            write=e(WORDS['write'][lang]), ico_tg=ICO_TG, others_h=e(WORDS['others'][lang]), others=others, rights=e(d['footer.rights']),
            j_check=json.dumps(d['form.check'], ensure_ascii=False), j_ok=json.dumps(d['form.ok'], ensure_ascii=False), j_err=json.dumps(d['form.err'], ensure_ascii=False),
-           j_tour=json.dumps(tour_en), j_tid=json.dumps(tid), lang_en=lang_en)
+           j_tour=json.dumps(tour_en), j_tid=json.dumps(tid), lang_en=lang_en, pv_offer=pv_offer, pv_field=pv_field, j_pv=j_pv, order=order_fields(d), j_price=j_price, j_t=j_t,
+           j_title=json.dumps(title, ensure_ascii=False), cart=data['CART'])

@@ -599,16 +599,60 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
   .q-field input{display:block;width:100%;min-height:50px;border:1.5px solid #d8d0c2;background:#fff;border-radius:12px;padding:12px 14px;font-size:16px;line-height:24px;color:var(--navy);-webkit-appearance:none;appearance:none}
   .q-field input:focus{outline:none;border-color:var(--sand);box-shadow:0 0 0 3px rgba(201,166,107,.25)}
   .q-field input.bad{border-color:#c0563f}
+  .q-dateb{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:50px;border:1.5px solid #d8d0c2;background:#fff;border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;line-height:24px;color:var(--navy);text-align:left;cursor:pointer}
+  .q-dateb:focus-visible,.q-dateb[aria-expanded="true"]{outline:none;border-color:var(--sand);box-shadow:0 0 0 3px rgba(201,166,107,.25)}
+  .q-dateb.bad{border-color:#c0563f}
+  .q-field .q-dateb-l{display:inline;margin:0;font-weight:400;font-size:16px}
+  .q-dateb-l::first-letter{text-transform:uppercase}
+  .q-dateb svg{flex:none;color:var(--sand-dark)}
+  .cal{scroll-margin-bottom:120px;scroll-margin-top:90px;margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 10px 28px rgba(31,42,68,.10)}
+  .cal-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+  .cal-h b{display:inline-block;font-size:15px}
+  .cal-h b::first-letter{text-transform:uppercase}
+  .cal-h button{width:40px;height:40px;border:0;border-radius:10px;background:var(--paper);color:var(--navy);font-size:20px;line-height:1;cursor:pointer}
+  .cal-h button:disabled{opacity:.3;cursor:default}
+  .cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+  .q-field .cal-w{display:block;margin:0;padding:4px 0;font-size:12px;font-weight:600;color:var(--muted);text-transform:capitalize}
+  .cal-d{height:40px;border:0;border-radius:10px;background:transparent;font:inherit;font-size:15px;font-weight:600;color:var(--navy);cursor:pointer}
+  .cal-d:hover:not(:disabled){background:var(--paper)}
+  .cal-d:focus-visible{outline:2px solid var(--sand);outline-offset:1px}
+  .cal-d:disabled{color:#cdc6ba;font-weight:400;cursor:default}
+  .cal-d.on{background:var(--sand-dark);color:#fff}
+  .cal-note{margin:8px 2px 0;font-size:12.5px;line-height:1.4;color:var(--muted)}
+  .q-sched{margin:6px 0 0;font-size:13px;line-height:1.4;color:var(--muted)}
   #q-form .btn{width:100%;min-height:52px;font-size:16px;margin-top:4px}
   .q-note{color:var(--muted);font-size:12px;text-align:center;margin-top:10px}
   .q-field select{display:block;width:100%;min-height:50px;border:1.5px solid #d8d0c2;background:#fff;border-radius:12px;padding:12px 40px 12px 14px;font-size:16px;line-height:24px;color:var(--navy);-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23946c2c' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
   .q-field select:focus{outline:none;border-color:var(--sand);box-shadow:0 0 0 3px rgba(201,166,107,.25)}
   .q-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .q-format{margin:0 0 14px}
+  .q-format-l{display:block;font-size:13.5px;font-weight:700;margin-bottom:6px;color:var(--navy)}
+  .q-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .q-seg label{position:relative;cursor:pointer}
+  .q-seg input{position:absolute;opacity:0;pointer-events:none}
+  .q-seg span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:46px;padding:8px 10px;border:1.5px solid #d8d0c2;border-radius:12px;background:#fff;color:var(--navy);font-size:15px;line-height:1.25}
+  .q-seg input:checked + span{border-color:var(--sand-dark);background:var(--paper);font-weight:700}
+  .q-seg input:focus-visible + span{outline:2px solid var(--sand);outline-offset:2px}
+  .q-format-note{margin:8px 0 0;font-size:14px;line-height:1.45;color:var(--navy)}
+  .q-format-note.warn{color:#a3361f;font-weight:600}
+  .ts-private{margin:18px 0 4px;padding:14px 16px;border-radius:14px;background:var(--paper);border:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
+  .ts-private p{margin:0;flex:1 1 260px;color:var(--navy);line-height:1.45}
+  .ts-private .btn{min-height:44px;padding:0 20px;background:#fff;color:var(--navy);border:1.5px solid var(--sand-dark);box-shadow:none}
+  .ts-private .btn:hover{background:var(--cream)}
   .ts-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:6px}
   .ts-links .ts-more{margin:0}
   .ts-share{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1.5px solid var(--line);border-radius:999px;background:#fff;color:var(--navy);font:inherit;font-size:15px;cursor:pointer}
   .ts-share:hover{border-color:var(--sand)}
   .ts-share:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
+  .cart{margin:6px 0 14px;padding:14px 16px;border-radius:14px;background:var(--paper);border:1px solid var(--line);color:var(--navy);font-size:15px;line-height:1.4}
+  .cart-h{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sand-dark);margin-bottom:4px}
+  .cart-tour{font-weight:700;margin-bottom:8px}
+  .cart-date{font-weight:400;color:var(--muted)}
+  .cart-row{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+  .cart-sum{white-space:nowrap}
+  .cart-total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:8px;padding-top:9px;border-top:1px dashed #d8c7a4}
+  .cart-total b{font-size:21px;color:var(--sand-dark);white-space:nowrap}
+  .cart-pay{margin:8px 0 0;font-size:13px;color:var(--muted)}
   .q-cash{margin:4px 0 14px;padding:11px 14px;border-radius:12px;background:var(--paper);border:1px solid var(--line);color:var(--navy);font-size:14px;line-height:1.45}
   .q-done{text-align:center;padding:10px 0 4px}
   .q-done svg{width:72px;height:72px;margin:0 auto 12px;display:block}
@@ -1145,6 +1189,8 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
     <div class="contact-grid">
       <form class="lead-form" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" id="lead-form">
         <input type="hidden" name="form-name" value="contact">
+        <!-- fields sent by the quick booking window and the tour pages: Netlify drops any field not declared here ("message" is the textarea below) -->
+        <input type="hidden" name="adults"><input type="hidden" name="children"><input type="hidden" name="hotel"><input type="hidden" name="format"><input type="hidden" name="total">
         <p class="hp" aria-hidden="true"><label>Don’t fill this out: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
 
         <div class="field">
@@ -1292,6 +1338,10 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
         </div>
         <h4 data-i18n="det.note">Важно знать</h4>
         <p class="ts-note" id="d-note"></p>
+        <div class="ts-private" id="d-private" hidden>
+          <p id="d-private-t"></p>
+          <button type="button" class="btn btn-line" id="d-private-b" data-i18n="pv.cta">Выбрать этот вариант</button>
+        </div>
         <div class="ts-links">
           <a class="ts-more" id="d-more" href="#tours" data-i18n="det.full">Полная программа на странице</a>
           <button type="button" class="ts-share" id="d-share"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="det.share">Поделиться</span></button>
@@ -1325,7 +1375,20 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
           <label class="chip chip-x" hidden><input type="radio" name="q-tour" value="x3"><span><b data-i18n="x3.title">VinWonders Нячанг</b><small data-i18n="x3.price">1 850 000 ₫</small></span></label>
           <label class="chip chip-x" hidden><input type="radio" name="q-tour" value="x4"><span><b data-i18n="x4.title">Таиланд: открытие страны</b><small data-i18n="x4.price">9 500 000 ₫</small></span></label>
         </fieldset>
-        <label class="q-field"><span data-i18n="q.date">Дата выезда</span><input id="q-date" name="date" type="date" required autocomplete="off"></label>
+        <div class="q-format" id="q-format" hidden>
+          <span class="q-format-l" data-i18n="pv.label">Формат</span>
+          <div class="q-seg" role="radiogroup">
+            <label><input type="radio" name="q-fmt" value="group" checked><span data-i18n="pv.group">Сборная группа</span></label>
+            <label><input type="radio" name="q-fmt" value="private"><span id="q-fmt-priv">VIP</span></label>
+          </div>
+          <p class="q-format-note" id="q-fmt-note" hidden></p>
+        </div>
+        <div class="q-field q-datef"><span data-i18n="q.date">Дата выезда</span>
+          <button type="button" class="q-dateb" id="q-date-b" aria-expanded="false" aria-controls="q-cal"><span class="q-dateb-l"></span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+          <input type="hidden" id="q-date" name="date">
+          <p class="q-sched" id="q-sched" hidden></p>
+          <div class="cal" id="q-cal" hidden></div>
+        </div>
         <div class="q-row">
           <label class="q-field"><span data-i18n="q.adults">Взрослые</span><select id="q-adults" name="adults"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10+</option></select></label>
           <label class="q-field"><span data-i18n="q.children">Дети</span><select id="q-children" name="children"><option selected>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6+</option></select></label>
@@ -1333,7 +1396,8 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
         <label class="q-field"><span data-i18n="q.hotel">Отель или место посадки (необязательно)</span><input id="q-hotel" name="hotel" type="text" autocomplete="street-address" enterkeyhint="next" data-i18n-ph="form.hotel.ph" placeholder="Название отеля"></label>
         <label class="q-field"><span data-i18n="form.name">Имя</span><input id="q-name" type="text" autocomplete="name" enterkeyhint="next" data-i18n-ph="form.name.ph" placeholder="Как к вам обращаться"></label>
         <label class="q-field"><span data-i18n="form.contact">Телефон или Telegram / Zalo</span><input id="q-contact" type="text" autocomplete="tel" enterkeyhint="send" data-i18n-ph="form.contact.ph" placeholder="+84 … или @username"></label>
-        <p class="q-cash" data-i18n="q.cash">Оплата наличными на месте, предоплаты нет. Бронь подтвердим в Telegram или Zalo.</p>
+        <div class="cart" id="q-cart" aria-live="polite"></div>
+        <p class="q-cash" hidden data-i18n="q.cash">Оплата наличными на месте, предоплаты нет. Бронь подтвердим в Telegram или Zalo.</p>
         <button class="btn btn-sand btn-shine" type="submit" data-i18n="m.submit">Отправить заявку</button>
         <div class="form-msg" id="q-msg" role="status" aria-live="polite"></div>
         <p class="q-note" data-i18n="m.note">Контакт нужен только для связи по туру — никакого спама.</p>
@@ -1429,6 +1493,29 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "esim.title": "eSIM для Вьетнама", "esim.text": "Мобильный интернет сразу после прилёта: QR-код на почту, ваш номер остаётся. Пакеты Viettel и Mobifone от 185 000 ₫.", "esim.btn": "Выбрать eSIM",
       "det.full": "Открыть страницу тура →", "det.prev": "Предыдущее фото", "det.next": "Следующее фото", "det.close": "Закрыть", "det.photo": "Фото",
       "det.share": "Поделиться",
+      "pv.label": "Формат",
+      "pv.group": "Сборная группа",
+      "pv.sea": "VIP",
+      "pv.x5": "VIP",
+      "pv.sea.note": "VIP: лодка только для вашей компании. От 7 000 000 ₫ за всю лодку, точную цену подтвердим в мессенджере.",
+      "pv.x5.note": "VIP: только ваша компания, от 4 человек: 1 250 000 ₫ с человека.",
+      "pv.min": "Для VIP нужно от 4 человек.",
+      "pv.sea.offer": "Есть VIP-вариант: лодка только для вашей компании, от 7 000 000 ₫ за всю лодку.",
+      "pv.x5.offer": "Есть VIP-вариант: только ваша компания, от 4 человек, 1 250 000 ₫ с человека.",
+      "pv.cta": "Выбрать этот вариант",
+      "cart.h": "Ваш заказ",
+      "cart.adults": "Взрослые",
+      "cart.children": "Дети",
+      "cart.group": "VIP",
+      "cart.boat": "VIP, вся лодка",
+      "cart.total": "Итого",
+      "cart.from": "от",
+      "cal.pick": "Выберите дату",
+      "cal.days": "Сборная группа выходит:",
+      "cal.cutoff": "Заявку на завтра принимаем до 17:00 по времени Вьетнама.",
+      "cal.prev": "Предыдущий месяц",
+      "cal.next": "Следующий месяц",
+      "cal.late": "Эта дата уже недоступна, выберите другую.",
       "det.copied": "Ссылка скопирована",
       "det.more": "Подробнее", "det.prog": "Программа", "det.incl": "Входит в стоимость", "det.extra": "Оплачивается отдельно", "det.note": "Важно знать", "det.approx": "Время примерное.",
       "x1.tag": "Делюкс",
@@ -1641,6 +1728,29 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "esim.title": "eSIM for Vietnam", "esim.text": "Mobile data as soon as you land: QR code by email, keep your own number. Viettel and Mobifone plans from 185,000 ₫.", "esim.btn": "Choose an eSIM",
       "det.full": "Open the tour page →", "det.prev": "Previous photo", "det.next": "Next photo", "det.close": "Close", "det.photo": "Photo",
       "det.share": "Share",
+      "pv.label": "Format",
+      "pv.group": "Shared group",
+      "pv.sea": "VIP",
+      "pv.x5": "VIP",
+      "pv.sea.note": "VIP: the boat is just for your group. From 7,000,000 ₫ for the whole boat; we confirm the exact price in the messenger.",
+      "pv.x5.note": "VIP: just your group, 4 people or more: 1,250,000 ₫ per person.",
+      "pv.min": "VIP needs at least 4 people.",
+      "pv.sea.offer": "VIP option: the boat just for your group, from 7,000,000 ₫ for the whole boat.",
+      "pv.x5.offer": "VIP option: just your group of 4 or more, 1,250,000 ₫ per person.",
+      "pv.cta": "Choose this option",
+      "cart.h": "Your booking",
+      "cart.adults": "Adults",
+      "cart.children": "Children",
+      "cart.group": "VIP",
+      "cart.boat": "VIP, whole boat",
+      "cart.total": "Total",
+      "cart.from": "from",
+      "cal.pick": "Choose a date",
+      "cal.days": "The shared group runs on",
+      "cal.cutoff": "Bookings for tomorrow close at 5 pm Vietnam time.",
+      "cal.prev": "Previous month",
+      "cal.next": "Next month",
+      "cal.late": "This date is no longer available, please choose another.",
       "det.copied": "Link copied",
       "det.more": "Details", "det.prog": "Programme", "det.incl": "Included", "det.extra": "Not included", "det.note": "Good to know", "det.approx": "Times are approximate.",
       "x1.tag": "Deluxe",
@@ -1881,6 +1991,29 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "esim.title": "eSIM pour le Vietnam", "esim.text": "Internet mobile dès l'arrivée : QR code par e-mail, vous gardez votre numéro. Forfaits Viettel et Mobifone dès 185 000 ₫.", "esim.btn": "Choisir une eSIM",
       "det.full": "Ouvrir la page de l'excursion →", "det.prev": "Photo précédente", "det.next": "Photo suivante", "det.close": "Fermer", "det.photo": "Photo",
       "det.share": "Partager",
+      "pv.label": "Formule",
+      "pv.group": "Groupe partagé",
+      "pv.sea": "VIP",
+      "pv.x5": "VIP",
+      "pv.sea.note": "VIP : le bateau rien que pour votre groupe. À partir de 7 000 000 ₫ pour tout le bateau ; nous confirmons le prix exact par messagerie.",
+      "pv.x5.note": "VIP : uniquement votre groupe, à partir de 4 personnes : 1 250 000 ₫ par personne.",
+      "pv.min": "La formule VIP compte au moins 4 personnes.",
+      "pv.sea.offer": "Formule VIP : le bateau rien que pour votre groupe, à partir de 7 000 000 ₫ pour tout le bateau.",
+      "pv.x5.offer": "Formule VIP : uniquement votre groupe, à partir de 4 personnes, 1 250 000 ₫ par personne.",
+      "pv.cta": "Choisir cette formule",
+      "cart.h": "Votre réservation",
+      "cart.adults": "Adultes",
+      "cart.children": "Enfants",
+      "cart.group": "VIP",
+      "cart.boat": "VIP, tout le bateau",
+      "cart.total": "Total",
+      "cart.from": "à partir de",
+      "cal.pick": "Choisissez une date",
+      "cal.days": "Le groupe partagé part le",
+      "cal.cutoff": "Réservation pour le lendemain jusqu’à 17 h, heure du Vietnam.",
+      "cal.prev": "Mois précédent",
+      "cal.next": "Mois suivant",
+      "cal.late": "Cette date n’est plus disponible, choisissez-en une autre.",
       "det.copied": "Lien copié",
       "det.more": "Détails", "det.prog": "Programme", "det.incl": "Inclus", "det.extra": "Non inclus", "det.note": "Bon à savoir", "det.approx": "Horaires indicatifs.",
       "x1.tag": "Deluxe",
@@ -2097,6 +2230,29 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "esim.title": "eSIM cho Việt Nam", "esim.text": "Có mạng ngay khi đến nơi: mã QR gửi qua email, giữ nguyên số điện thoại. Gói Viettel, Mobifone từ 185.000 ₫.", "esim.btn": "Chọn eSIM",
       "det.full": "Mở trang tour →", "det.prev": "Ảnh trước", "det.next": "Ảnh tiếp", "det.close": "Đóng", "det.photo": "Ảnh",
       "det.share": "Chia sẻ",
+      "pv.label": "Hình thức",
+      "pv.group": "Ghép đoàn",
+      "pv.sea": "VIP",
+      "pv.x5": "VIP",
+      "pv.sea.note": "VIP: tàu chỉ dành cho nhóm của bạn. Từ 7.000.000 ₫ cho cả tàu, giá chính xác sẽ xác nhận qua tin nhắn.",
+      "pv.x5.note": "VIP: chỉ nhóm của bạn, từ 4 người: 1.250.000 ₫ mỗi người.",
+      "pv.min": "Gói VIP cần ít nhất 4 người.",
+      "pv.sea.offer": "Gói VIP: thuê riêng tàu cho nhóm của bạn, từ 7.000.000 ₫ cho cả tàu.",
+      "pv.x5.offer": "Gói VIP: chỉ nhóm của bạn, từ 4 người, 1.250.000 ₫ mỗi người.",
+      "pv.cta": "Chọn hình thức này",
+      "cart.h": "Đơn đặt của bạn",
+      "cart.adults": "Người lớn",
+      "cart.children": "Trẻ em",
+      "cart.group": "VIP",
+      "cart.boat": "VIP, cả tàu",
+      "cart.total": "Tổng cộng",
+      "cart.from": "từ",
+      "cal.pick": "Chọn ngày",
+      "cal.days": "Tour ghép đoàn khởi hành vào",
+      "cal.cutoff": "Đặt tour cho ngày mai trước 17:00 giờ Việt Nam.",
+      "cal.prev": "Tháng trước",
+      "cal.next": "Tháng sau",
+      "cal.late": "Ngày này không còn nhận đặt, vui lòng chọn ngày khác.",
       "det.copied": "Đã sao chép liên kết",
       "det.more": "Chi tiết", "det.prog": "Lịch trình", "det.incl": "Giá bao gồm", "det.extra": "Không bao gồm", "det.note": "Lưu ý", "det.approx": "Thời gian chỉ mang tính tham khảo.",
       "x1.tag": "Deluxe",
@@ -2520,6 +2676,96 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
   // ---- analytics: GA4 events through the Google tag loaded by GTM (gtag commands in the dataLayer),
   //      plus a plain dataLayer event "pt_<name>" for custom GTM triggers ----
   var PRICE = { sea: 900000, cove: 1050000, honmun: 900000, x5: 960000, x6: 800000, x2: 1090000, x1: 640000, x7: 1010000, x3: 1850000, x4: 9500000 };
+  var KID = { honmun: 630000, x5: 670000, x6: 560000, x2: 760000, x1: 450000, x7: 710000, x3: 1350000, x4: 6700000 };   // child ticket; missing = same as adult
+  // CART START: the order summary and the booking calendar. tourpages.py copies this block into every tour page, so keep it self-contained.
+  function cartMoney(n, l) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, { en: ",", vi: "." }[l] || "\u00a0") + "\u00a0\u20ab"; }
+  // o: { adult, kid, adults, children, per (private group price per person) + min (people paid at least) | boat (private boat from) }
+  function cartCalc(o) {
+    var a = parseInt(o.adults, 10) || 0, c = parseInt(o.children, 10) || 0, more = /\+/.test(String(o.adults) + o.children), rows = [];
+    if (o.boat) rows.push({ k: "boat", sum: o.boat });
+    else if (o.per) { var g = Math.max(a + c, o.min || 0); rows.push({ k: "group", n: g, price: o.per, sum: g * o.per }); }
+    else { rows.push({ k: "adults", n: a, price: o.adult, sum: a * o.adult }); if (c) rows.push({ k: "children", n: c, price: o.kid || o.adult, sum: c * (o.kid || o.adult) }); }
+    var total = 0; rows.forEach(function (r) { total += r.sum; });
+    return { rows: rows, total: total, from: !!o.boat || more };
+  }
+  // draws the summary into box; t(key) gives the text in the page language
+  function cartDraw(box, r, l, t, title, date) {
+    var el = function (tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+    box.textContent = "";
+    box.appendChild(el("div", "cart-h", t("cart.h")));
+    var top = el("div", "cart-tour", title); if (date) { top.appendChild(el("span", "cart-date", " · " + date)); } box.appendChild(top);
+    r.rows.forEach(function (x) {
+      var row = el("div", "cart-row"), left = el("span", null, t("cart." + x.k) + (x.n != null ? " " + x.n + " × " + cartMoney(x.price, l) : ""));
+      row.appendChild(left); row.appendChild(el("span", "cart-sum", (r.from && x.k === "boat" ? t("cart.from") + " " : "") + cartMoney(x.sum, l))); box.appendChild(row);
+    });
+    var tot = el("div", "cart-total"); tot.appendChild(el("span", null, t("cart.total")));
+    tot.appendChild(el("b", null, (r.from ? t("cart.from") + " " : "") + cartMoney(r.total, l))); box.appendChild(tot);
+    box.appendChild(el("p", "cart-pay", t("q.cash")));
+  }
+  // one line for the booking you receive, always in English
+  function cartText(r) {
+    var m = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }, parts = r.rows.map(function (x) {
+      return x.k === "boat" ? "VIP boat from " + m(x.sum) : (x.k === "group" ? "VIP " : x.k + " ") + x.n + " x " + m(x.price) + " = " + m(x.sum);
+    });
+    return parts.join(" + ") + " | TOTAL " + (r.from ? "from " : "") + m(r.total) + " VND";
+  }
+  // ---- dates. Earliest: tomorrow until 17:00 Vietnam time (UTC+7, no daylight saving), after that the day after tomorrow.
+  var SCHEDULE = { sea: [1, 3, 6] };   // shared group tours on set weekdays (0 = Sunday): the wooden boat runs Mon, Wed, Sat. Private boats go any day.
+  function bookMin() { var vn = new Date(Date.now() + 7 * 3600e3); return new Date(Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth(), vn.getUTCDate() + (vn.getUTCHours() < 17 ? 1 : 2))).toISOString().slice(0, 10); }
+  function dayAdd(d, n) { var x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+  function dayOk(d, days) { return !!d && d >= bookMin() && (!days || days.indexOf(new Date(d + "T00:00:00Z").getUTCDay()) >= 0); }
+  function dayNext(days) { var d = bookMin(); for (var i = 0; i < 14 && !dayOk(d, days); i++) d = dayAdd(d, 1); return d; }
+  // calendar on a button; o: { btn, input (hidden, YYYY-MM-DD), panel, sched, lang, t, days() -> weekdays or null, onPick() }
+  function calendar(o) {
+    var loc = { ru: "ru-RU", en: "en-GB", fr: "fr-FR", vi: "vi-VN" }[o.lang] || "en-GB", shown = null;
+    var fmt = function (d, opt) { opt.timeZone = "UTC"; return new Date(d + "T00:00:00Z").toLocaleDateString(loc, opt); };
+    var el = function (tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+    function label() {
+      var v = o.input.value, days = o.days();
+      o.btn.querySelector(".q-dateb-l").textContent = v ? fmt(v, { weekday: "short", day: "numeric", month: "long" }) : o.t("cal.pick");
+      o.sched.hidden = !days;
+      if (days) o.sched.textContent = o.t("cal.days") + " " + days.map(function (w) { return fmt(dayAdd("2024-01-07", w), { weekday: "long" }); }).join(", ") + ".";
+    }
+    function draw() {
+      var days = o.days(), min = bookMin(), max = dayAdd(min, 183), first = shown + "-01";
+      o.panel.textContent = "";
+      var h = el("div", "cal-h"), prev = el("button", null, "\u2039"), next = el("button", null, "\u203a");
+      prev.type = next.type = "button"; prev.setAttribute("aria-label", o.t("cal.prev")); next.setAttribute("aria-label", o.t("cal.next"));
+      prev.disabled = first <= min.slice(0, 7) + "-01"; next.disabled = first >= max.slice(0, 7) + "-01";
+      prev.onclick = function () { shown = dayAdd(first, -1).slice(0, 7); draw(); };
+      next.onclick = function () { shown = dayAdd(first, 32).slice(0, 7); draw(); };
+      h.appendChild(prev); h.appendChild(el("b", null, fmt(first, { month: "long", year: "numeric" }))); h.appendChild(next); o.panel.appendChild(h);
+      var g = el("div", "cal-g");
+      for (var w = 1; w <= 7; w++) g.appendChild(el("span", "cal-w", fmt(dayAdd("2024-01-07", w), { weekday: "short" })));   // weeks start on Monday
+      var lead = (new Date(first + "T00:00:00Z").getUTCDay() + 6) % 7;
+      for (var i = 0; i < lead; i++) g.appendChild(el("span"));
+      for (var d = first; d.slice(0, 7) === shown; d = dayAdd(d, 1)) (function (d) {
+        var b = el("button", "cal-d", String(+d.slice(8))); b.type = "button";
+        b.setAttribute("aria-label", fmt(d, { weekday: "long", day: "numeric", month: "long" }));
+        b.disabled = !dayOk(d, days) || d > max;
+        if (d === o.input.value) { b.className += " on"; b.setAttribute("aria-pressed", "true"); }
+        b.onclick = function () { o.input.value = d; label(); close(); o.btn.focus(); o.onPick(); };
+        g.appendChild(b);
+      })(d);
+      o.panel.appendChild(g);
+      o.panel.appendChild(el("p", "cal-note", o.t("cal.cutoff")));
+    }
+    function open() {
+      shown = (o.input.value || bookMin()).slice(0, 7); draw(); o.panel.hidden = false; o.btn.setAttribute("aria-expanded", "true");
+      var on = o.panel.querySelector(".cal-d.on") || o.panel.querySelector(".cal-d:not(:disabled)"); if (on) on.focus({ preventScroll: true });
+      try { o.panel.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {}   // the whole month in view, also above a sticky price bar
+    }
+    function close() { o.panel.hidden = true; o.btn.setAttribute("aria-expanded", "false"); }
+    o.btn.addEventListener("click", function () { if (o.panel.hidden) open(); else close(); });
+    o.panel.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.stopPropagation(); close(); o.btn.focus(); } });
+    // a click outside closes it (a month arrow is redrawn away before this runs, so skip clicks on nodes no longer on the page)
+    document.addEventListener("click", function (e) { if (!o.panel.hidden && e.target.isConnected && !o.panel.contains(e.target) && !o.btn.contains(e.target)) close(); });
+    // keep the chosen date if it still fits, otherwise move to the nearest day that does
+    function sync() { var days = o.days(); if (!dayOk(o.input.value, days)) o.input.value = dayNext(days); label(); if (!o.panel.hidden) draw(); }
+    return { open: open, close: close, sync: sync };
+  }
+  // CART END
+
   function track(name, params) {
     try {
       window.dataLayer = window.dataLayer || [];
@@ -2530,14 +2776,49 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
   }
   // ---- quick booking modal: every "book" button opens it; the full form stays as a fallback ----
   var modal = $("#quick"), qForm = $("#q-form"), qMsg = $("#q-msg"), lastFocus = null, sentOnce = false;
-  function openQuick(tour) {
+  // tours that can also be booked privately; "en" is what lands in the booking you receive
+  var PRIVATE = {
+    sea: { label: "pv.sea", note: "pv.sea.note", offer: "pv.sea.offer", min: 0, boat: 7000000, en: "VIP BOAT (from 7,000,000 VND per boat)" },
+    x5:  { label: "pv.x5", note: "pv.x5.note", offer: "pv.x5.offer", min: 4, per: 1250000, en: "VIP GROUP (4+ people, 1,250,000 VND per person)" }
+  };
+  function qGuests() { return (parseInt($("#q-adults").value, 10) || 0) + (parseInt($("#q-children").value, 10) || 0); }
+  function syncFmt() {
+    var tour = (qForm.querySelector('input[name="q-tour"]:checked') || {}).value, p = PRIVATE[tour], box = $("#q-format"), note = $("#q-fmt-note");
+    box.hidden = !p;
+    if (!p) { qForm.querySelector('input[name="q-fmt"][value="group"]').checked = true; return; }
+    $("#q-fmt-priv").textContent = tx(p.label);
+    var priv = qForm.querySelector('input[name="q-fmt"][value="private"]').checked, short = priv && p.min && qGuests() < p.min;
+    note.hidden = !priv; note.textContent = priv ? tx(p.note) + (short ? " " + tx("pv.min") : "") : "";
+    note.classList.toggle("warn", !!short);
+  }
+  function qCart() {
+    var tour = (qForm.querySelector('input[name="q-tour"]:checked') || {}).value, box = $("#q-cart");
+    if (!PRICE[tour]) { box.hidden = true; return null; }
+    var pv = PRIVATE[tour], priv = !!pv && qForm.querySelector('input[name="q-fmt"][value="private"]').checked;
+    var r = cartCalc({ adult: PRICE[tour], kid: KID[tour], adults: $("#q-adults").value, children: $("#q-children").value,
+      per: priv && pv.per, min: pv && pv.min, boat: priv && pv.boat });
+    var dv = $("#q-date").value, date = "";
+    if (dv) { try { date = new Date(dv + "T00:00:00Z").toLocaleDateString({ ru: "ru-RU", en: "en-GB", fr: "fr-FR", vi: "vi-VN" }[lang], { day: "numeric", month: "long", timeZone: "UTC" }); } catch (e) { date = dv; } }
+    var title = (qForm.querySelector('input[name="q-tour"]:checked + span b') || {}).textContent || "";
+    box.hidden = false; cartDraw(box, r, lang, tx, title, date); return r;
+  }
+  // weekdays the chosen tour runs on, or null; the wooden boat schedule does not apply to the private boat
+  function qDays() {
+    var tour = (qForm.querySelector('input[name="q-tour"]:checked') || {}).value, priv = !!PRIVATE[tour] && qForm.querySelector('input[name="q-fmt"][value="private"]').checked;
+    return SCHEDULE[tour] && !priv ? SCHEDULE[tour] : null;
+  }
+  var qCal = calendar({ btn: $("#q-date-b"), input: $("#q-date"), panel: $("#q-cal"), sched: $("#q-sched"), lang: lang, t: tx, days: qDays,
+    onPick: function () { $("#q-date-b").classList.remove("bad"); qCart(); } });
+  qForm.addEventListener("change", function (e) { if (/^(q-tour|q-fmt)$/.test(e.target.name) || /^q-(adults|children)$/.test(e.target.id)) syncFmt(); qCal.sync(); qCart(); });
+  function openQuick(tour, fmt) {
     closeMenu();
     $$(".chip-x", qForm).forEach(function (c) { c.hidden = !(tour && c.querySelector("input").value === tour); });
     if (/^(sea|cove|honmun|x\d)$/.test(tour || "")) { var r = qForm.querySelector('input[value="' + tour + '"]'); if (r) r.checked = true; }
     lastFocus = document.activeElement;
     $("#q-step1").hidden = false; $("#q-done").hidden = true; qMsg.textContent = ""; qMsg.className = "form-msg";
-    var td = new Date(), pad = function (v) { return String(v).padStart(2, "0"); };
-    $("#q-date").min = td.getFullYear() + "-" + pad(td.getMonth() + 1) + "-" + pad(td.getDate());   // no past dates
+    qForm.querySelector('input[name="q-fmt"][value="' + (fmt === "private" && PRIVATE[tour] ? "private" : "group") + '"]').checked = true;
+    if (fmt === "private" && PRIVATE[tour] && PRIVATE[tour].min && qGuests() < PRIVATE[tour].min) $("#q-adults").value = String(PRIVATE[tour].min);
+    syncFmt(); qCal.close(); qCal.sync(); qCart();   // the nearest day that fits is filled in
     modal.hidden = false;
     document.documentElement.classList.add("modal-open");
     updateSticky();
@@ -2615,6 +2896,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
     li($("#d-extra"), c.extra); $("#d-extra-box").hidden = !c.extra.length;
     $("#d-note").textContent = c.note;
     $("#d-more").setAttribute("href", tourPath(dCur));
+    var pvo = PRIVATE[dCur]; $("#d-private").hidden = !pvo; if (pvo) $("#d-private-t").textContent = tx(pvo.offer);
     $("#d-price").textContent = tx(t.price); $("#d-pp").textContent = tx(t.pp);
   }
   function galCount() {
@@ -2652,7 +2934,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
     if (dm.hidden) return;
     dm.hidden = true; lockScroll(false); updateSticky();
     var y = dScrollY; requestAnimationFrame(function () { if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y); try { history.scrollRestoration = "auto"; } catch (e) {} });
-    if (dPendingBook) { var t = dPendingBook; dPendingBook = null; $("#f-tour").value = t; openQuick(t); track("select_tour", { tour: t, place: "tour_sheet" }); return; }
+    if (dPendingBook) { var t = dPendingBook, fm = dPendingFmt; dPendingBook = dPendingFmt = null; $("#f-tour").value = t; openQuick(t, fm); track("select_tour", { tour: t, place: fm ? "tour_sheet_private" : "tour_sheet" }); return; }
     if (dLast && dLast.focus) try { dLast.focus({ preventScroll: true }); } catch (e) {}
   }
   function closeDet() {
@@ -2715,7 +2997,9 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
   });
   $$("[data-dclose]", dm).forEach(function (b) { b.addEventListener("click", closeDet); });
 
+  var dPendingFmt = null;
   $("#d-book").addEventListener("click", function (e) { e.preventDefault(); dPendingBook = dCur; closeDet(); });
+  $("#d-private-b").addEventListener("click", function () { dPendingBook = dCur; dPendingFmt = "private"; closeDet(); });
   // share: the phone's own share sheet when there is one, otherwise copy the clean link
   $("#d-share").addEventListener("click", function () {
     var url = location.origin + tourPath(dCur), title = $("#d-title").textContent, lab = $("#d-share span");
@@ -2772,14 +3056,15 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
   }
   qForm.addEventListener("submit", function (e) {
     e.preventDefault();
-    var n = $("#q-name"), c = $("#q-contact"), dt = $("#q-date");
-    n.classList.toggle("bad", !n.value.trim()); c.classList.toggle("bad", !c.value.trim()); dt.classList.toggle("bad", !dt.value);
-    if (!n.value.trim() || !c.value.trim() || !dt.value) {
-      qMsg.className = "form-msg err"; qMsg.textContent = dt.value ? tx("form.check") : tx("q.need.date");
-      (!dt.value ? dt : !n.value.trim() ? n : c).focus(); return;
-    }
+    var n = $("#q-name"), c = $("#q-contact"), dt = $("#q-date"), dOk = dayOk(dt.value, qDays());
+    n.classList.toggle("bad", !n.value.trim()); c.classList.toggle("bad", !c.value.trim()); $("#q-date-b").classList.toggle("bad", !dOk);
+    if (!dOk) { qMsg.className = "form-msg err"; qMsg.textContent = tx("cal.late"); qCal.sync(); qCal.open(); qCart(); return; }   // e.g. the window stayed open past 17:00
+    if (!n.value.trim() || !c.value.trim()) { qMsg.className = "form-msg err"; qMsg.textContent = tx("form.check"); (!n.value.trim() ? n : c).focus(); return; }
     var tour = (qForm.querySelector('input[name="q-tour"]:checked') || {}).value || "other";
-    var body = ["form-name=contact", "bot-field=", "name=" + encodeURIComponent(n.value.trim()), "contact=" + encodeURIComponent(c.value.trim()),
+    var pv = PRIVATE[tour], priv = !!pv && qForm.querySelector('input[name="q-fmt"][value="private"]').checked;
+    if (priv && pv.min && qGuests() < pv.min) { qMsg.className = "form-msg err"; qMsg.textContent = tx("pv.min"); $("#q-adults").focus(); return; }
+    var cr = qCart();
+    var body = ["form-name=contact", "bot-field=", "total=" + encodeURIComponent(cr ? cartText(cr) : ""), "format=" + encodeURIComponent(pv ? (priv ? pv.en : "Shared group") : ""), "name=" + encodeURIComponent(n.value.trim()), "contact=" + encodeURIComponent(c.value.trim()),
       "date=" + encodeURIComponent(dt.value), "adults=" + encodeURIComponent($("#q-adults").value), "children=" + encodeURIComponent($("#q-children").value),
       "hotel=" + encodeURIComponent($("#q-hotel").value.trim()),
       "tour=" + encodeURIComponent(TOUR_EN[tour] || tour), "source=" + encodeURIComponent("Quick booking popup, site language: " + LANG_EN[lang])].join("&");
@@ -2789,7 +3074,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       .then(function (r) {
         if (!r.ok) throw new Error(r.status);
         track("generate_lead", { tour: tour, form: "quick", currency: "VND", value: PRICE[tour] || 0 });
-        sentOnce = true; qForm.reset(); qForm.querySelector('input[value="' + tour + '"]').checked = true;
+        sentOnce = true; qForm.reset(); qForm.querySelector('input[value="' + tour + '"]').checked = true; syncFmt(); qCal.sync(); qCart();
         $("#q-step1").hidden = true; $("#q-done").hidden = false; confetti();
       })
       .catch(function () { qMsg.className = "form-msg err"; qMsg.textContent = tx("form.err"); })
