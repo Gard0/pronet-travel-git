@@ -23,6 +23,7 @@ Start a local server on the build (`python3 -m http.server 8772 --directory buil
 - `node tests/regress.js` — 4 languages × 3 widths: no sideways scroll, no broken images, no JS errors, anchors, quick booking
 - `node tests/oldlinks.js` — links already on flyers, QR codes and ads (`/ru/#tour-x5`, with `?utm_…` tags) still open the right tour; UTM tags survive
 - `node tests/cart.js` — order summary in the quick booking window and on tour pages: totals, the private group minimum, the line sent with the booking
+- `node tests/calendar.js` — booking calendar with the browser clock set: 17:00 Vietnam cutoff, wooden boat days (Mon, Wed, Sat), private boat any day, nearest day filled in
 - `node tests/perf.js http://localhost:8772/ru/` — FCP / LCP / CLS / KB on a throttled phone
 - `node tests/tourpages.js` — all 40 tour pages: no errors, no sideways scroll, images, booking form, links
 - `node tests/esim_menu.js` — eSIM window, menu closes when booking opens
