@@ -335,7 +335,7 @@ def page(tid, lang, d, data, ctx):
   function tDays() { return SCHEDULE[TID] && !isPriv() ? SCHEDULE[TID] : null; }   // the wooden boat schedule does not apply to the private boat
   var tCal = calendar({ btn: $("t-date-b"), input: $("t-date"), panel: $("t-cal"), sched: $("t-sched"), lang: L, t: tx, days: tDays,
     onPick: function () { $("t-date-b").classList.remove("bad"); draw(); } });
-  f.addEventListener("change", function () { tCal.sync(); draw(); });
+  f.addEventListener("change", function (e) { tCal.sync(e.target.name === "t-fmt"); draw(); });   // a new format offers the nearest day again
   if (PV) $("t-pv-go").addEventListener("click", function () {
     f.querySelector('input[name="t-fmt"][value="private"]').checked = true;
     if (PV.min && people() < PV.min) $("t-adults").value = String(PV.min);
