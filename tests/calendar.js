@@ -51,6 +51,16 @@ const B = process.argv[2] || 'http://localhost:8772';
   ok(await p.isVisible('#t-cal'), 'tour page calendar opens on the first tap');
   ok(!p.errs.length, 'errors: ' + p.errs.join(' | ')); await p.close();
 
+  // the quick booking window speaks the page language (it stayed Russian before)
+  p = await page('2026-12-17T09:00:00Z');
+  for (const [l, month, wd] of [['en', /December/, 'Mon'], ['fr', /décembre/, 'lun.'], ['vi', /tháng 12/, 'Thứ 2']]) {
+    await p.goto(B + '/' + l + '/', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(400);
+    await p.locator('a.btn[data-det="sea"]').first().click(); await p.waitForTimeout(250); await p.click('#d-book'); await p.waitForTimeout(400);
+    await p.click('#q-date-b'); await p.waitForTimeout(150);
+    ok(month.test(await p.textContent('#q-cal .cal-h b')) && await p.textContent('#q-cal .cal-w') === wd, l + ' calendar language: ' + await p.textContent('#q-cal .cal-h b'));
+  }
+  ok(!p.errs.length, 'errors: ' + p.errs.join(' | ')); await p.close();
+
   // Saturday 19 Dec, 10:00 in Vietnam: Sunday is open, but the shared boat next goes on Monday
   p = await page('2026-12-19T03:00:00Z');
   await p.goto(B + '/en/tours/nha-trang-bay-boat-tour/', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(300);

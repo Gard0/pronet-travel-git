@@ -17,7 +17,7 @@ const B = process.argv[2] || 'http://localhost:8772';
   await p.click('#q-fmt-priv'); await p.waitForTimeout(100);
   ok(await total('#q-cart') === '5 000 000 ₫', 'quick x5 private, 3 people paid as 4: ' + await total('#q-cart'));
   await p.selectOption('#q-adults', '4'); await p.selectOption('#q-children', '0');
-  await p.fill('#q-name', 'T'); await p.fill('#q-contact', '@t'); await p.click('#q-form button[type=submit]'); await p.waitForTimeout(600);
+  await p.fill('#q-name', 'T'); await p.fill('#q-contact', '@t'); await p.locator('#q-form button[type=submit]:visible').click(); await p.waitForTimeout(600);
   ok(/total=VIP 4 x 1,250,000 = 5,000,000 \| TOTAL 5,000,000 VND/.test(sent(0)), 'quick sends total: ' + sent(0));
   // tour pages
   await p.goto(B + '/ru/tours/nha-trang-bay-boat-tour/', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(300);
