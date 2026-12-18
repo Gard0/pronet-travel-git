@@ -2766,6 +2766,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
     renderDynamic();
     renderPromo();
     esimHrefs();
+    if (typeof qCal !== "undefined") { qCal.sync(); qCart(); }   // calendar label and order summary in the new language
     if (typeof observeReveals === "function") observeReveals();
   }
 
@@ -2837,8 +2838,12 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
   function dayNext(days) { var d = bookMin(); for (var i = 0; i < 14 && !dayOk(d, days); i++) d = dayAdd(d, 1); return d; }
   // calendar on a button; o: { btn, input (hidden, YYYY-MM-DD), panel, sched, lang, t, days() -> weekdays or null, onPick() }
   function calendar(o) {
-    var loc = { ru: "ru-RU", en: "en-GB", fr: "fr-FR", vi: "vi-VN" }[o.lang] || "en-GB", shown = null;
-    var fmt = function (d, opt) { opt.timeZone = "UTC"; return new Date(d + "T00:00:00Z").toLocaleDateString(loc, opt); };
+    var shown = null;
+    // the page language can change after the calendar is made (main page language switch), so ask for it every time
+    var fmt = function (d, opt) {
+      var l = typeof o.lang === "function" ? o.lang() : o.lang;
+      opt.timeZone = "UTC"; return new Date(d + "T00:00:00Z").toLocaleDateString({ ru: "ru-RU", en: "en-GB", fr: "fr-FR", vi: "vi-VN" }[l] || "en-GB", opt);
+    };
     var el = function (tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
     function label() {
       var v = o.input.value, days = o.days();
@@ -2930,7 +2935,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
     var tour = (qForm.querySelector('input[name="q-tour"]:checked') || {}).value, priv = !!PRIVATE[tour] && qForm.querySelector('input[name="q-fmt"][value="private"]').checked;
     return SCHEDULE[tour] && !priv ? SCHEDULE[tour] : null;
   }
-  var qCal = calendar({ btn: $("#q-date-b"), input: $("#q-date"), panel: $("#q-cal"), sched: $("#q-sched"), lang: lang, t: tx, days: qDays,
+  var qCal = calendar({ btn: $("#q-date-b"), input: $("#q-date"), panel: $("#q-cal"), sched: $("#q-sched"), lang: function () { return lang; }, t: tx, days: qDays,
     onPick: function () { $("#q-date-b").classList.remove("bad"); qCart(); qNext($("#q-s-guests")); } });
   // bring the next step into view after a choice, so the form leads on by itself
   function qNext(el) { if (!el || modal.hidden) return; setTimeout(function () { try { el.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (x) {} }, 120); }
