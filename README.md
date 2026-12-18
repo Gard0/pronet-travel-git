@@ -26,6 +26,7 @@ Start a local server on the build (`python3 -m http.server 8772 --directory buil
 - `node tests/calendar.js` — booking calendar with the browser clock set: 17:00 Vietnam cutoff, wooden boat days (Mon, Wed, Sat), private boat any day, nearest day filled in
 - `node tests/booking.js` — booking window on a phone and a computer: featured and other tours, the nearest day after a format change, the bottom bar, the saved draft, the question before closing an unsent booking
 - `node tests/rate.mjs` — the `/api/rate` function (dollar rate for "≈ $"), with stubbed sources: normal answer, mirror, nonsense rate, offline
+- `node tests/confirm.js` — confirmation after a booking: number shown and sent, the text to keep (order, next steps, contacts, company details), tour pages too
 - `node tests/perf.js http://localhost:8772/ru/` — FCP / LCP / CLS / KB on a throttled phone
 - `node tests/tourpages.js` — all 40 tour pages: no errors, no sideways scroll, images, booking form, links
 - `node tests/esim_menu.js` — eSIM window, menu closes when booking opens

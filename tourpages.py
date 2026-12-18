@@ -224,7 +224,8 @@ def page(tid, lang, d, data, ctx):
     pv_offer, pv_field, j_pv = private_parts(tid, d)
     pv = PRIVATE.get(tid)
     tkeys = ['cart.h', 'cart.adults', 'cart.children', 'cart.group', 'cart.boat', 'cart.total', 'cart.from', 'q.cash', 'pv.min',
-             'cal.pick', 'cal.days', 'cal.cutoff', 'cal.prev', 'cal.next', 'cal.late']
+             'cal.pick', 'cal.days', 'cal.cutoff', 'cal.prev', 'cal.next', 'cal.late',
+             'conf.no', 'conf.got', 'conf.next', 'conf.s1', 'conf.s2', 'conf.s3', 'conf.keep', 'conf.tg', 'conf.mail', 'conf.copy', 'conf.copied', 'conf.contacts', 'conf.mst']
     j_t = dict((k, d[k]) for k in tkeys)
     if pv: j_t['pv.note'] = d[pv['note']]
     j_t = json.dumps(j_t, ensure_ascii=False).replace('</', '<\\/')
@@ -298,6 +299,7 @@ def page(tid, lang, d, data, ctx):
           <div class="cart" id="t-cart" aria-live="polite"></div>
           <button class="btn btn-sand btn-shine" type="submit">%(m_submit)s</button>
           <div class="form-msg" id="t-msg" role="status" aria-live="polite"></div>
+          <div class="conf" id="t-conf" hidden></div>
           <p class="q-note">%(m_note)s</p>
         </form>
       </article>
@@ -350,14 +352,18 @@ def page(tid, lang, d, data, ctx):
     if (!n.value.trim() || !c.value.trim()) { msg.className = "form-msg err"; msg.textContent = %(j_check)s; (n.value.trim() ? c : n).focus(); return; }
     var priv = isPriv();
     if (priv && PV.min && people() < PV.min) { msg.className = "form-msg err"; msg.textContent = tx("pv.min"); $("t-adults").focus(); return; }
-    var r = draw();
-    var body = ["form-name=contact", "bot-field=", "name=" + encodeURIComponent(n.value.trim()), "contact=" + encodeURIComponent(c.value.trim()),
+    var r = draw(), oid = orderId(), dv = $("t-date").value;
+    var oDate = dv ? new Date(dv + "T00:00:00Z").toLocaleDateString({ ru: "ru-RU", en: "en-GB", fr: "fr-FR", vi: "vi-VN" }[L], { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }) : "";
+    var body = ["form-name=contact", "bot-field=", "order=" + encodeURIComponent(oid), "name=" + encodeURIComponent(n.value.trim()), "contact=" + encodeURIComponent(c.value.trim()),
       "date=" + encodeURIComponent(dt.value), "adults=" + encodeURIComponent($("t-adults").value), "children=" + encodeURIComponent($("t-children").value),
       "total=" + encodeURIComponent(cartText(r)), "format=" + encodeURIComponent(PV ? (priv ? PV.en : "Shared group") : ""),
       "tour=" + encodeURIComponent(%(j_tour)s), "source=" + encodeURIComponent("Tour page, site language: %(lang_en)s")].join("&");
     var btn = f.querySelector("button"); btn.disabled = true; msg.className = "form-msg"; msg.textContent = "…";
     fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body })
-      .then(function (r) { if (!r.ok) throw 0; msg.className = "form-msg ok"; msg.textContent = %(j_ok)s; f.reset(); tCal.sync(); draw();
+      .then(function (res) { if (!res.ok) throw 0; msg.className = "form-msg ok"; msg.textContent = %(j_ok)s;
+        var cf = $("t-conf"); confDraw(cf, { id: oid, title: TITLE, date: oDate, r: r, l: L, t: tx }); cf.hidden = false;
+        try { cf.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (x) {}
+        f.reset(); tCal.sync(); draw();
         try { window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: "pt_generate_lead", tour: %(j_tid)s, place: "tour_page" }); } catch (x) {} })
       .catch(function () { msg.className = "form-msg err"; msg.textContent = %(j_err)s; })
       .then(function () { btn.disabled = false; });
