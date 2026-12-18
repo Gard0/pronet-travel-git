@@ -646,11 +646,16 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
   .ts-share:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
   .cart{margin:6px 0 14px;padding:14px 16px;border-radius:14px;background:var(--paper);border:1px solid var(--line);color:var(--navy);font-size:15px;line-height:1.4}
   .cart-h{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sand-dark);margin-bottom:4px}
-  .cart-tour{font-weight:700;margin-bottom:8px}
-  .cart-date{font-weight:400;color:var(--muted)}
-  .cart-row{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+  .cart-tour{font-weight:700;line-height:1.3}
+  .cart-date{margin-top:3px;color:var(--muted);font-size:14px}
+  .cart-date::first-letter{text-transform:uppercase}
+  .cart-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-top:10px;padding:2px 0}
+  .cart-l{display:flex;flex-direction:column;line-height:1.3}
+  .cart-l small{margin-top:2px;font-size:13px;color:var(--muted)}
+  .cart-tv{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}
+  .cart-tv small{margin-top:3px;font-size:13px;font-weight:600;color:var(--muted)}
   .cart-sum{white-space:nowrap}
-  .cart-total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:8px;padding-top:9px;border-top:1px dashed #d8c7a4}
+  .cart-total{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-top:8px;padding-top:9px;border-top:1px dashed #d8c7a4}
   .cart-total b{font-size:21px;color:var(--sand-dark);white-space:nowrap}
   .cart-pay{margin:8px 0 0;font-size:13px;color:var(--muted)}
   .q-cash{margin:4px 0 14px;padding:11px 14px;border-radius:12px;background:var(--paper);border:1px solid var(--line);color:var(--navy);font-size:14px;line-height:1.45}
@@ -1460,7 +1465,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
         <p class="q-note" data-i18n="m.note">Контакт нужен только для связи по туру — никакого спама.</p>
         </aside>
         </div>
-        <div class="q-bar" id="q-bar"><div class="q-bar-t"><small data-i18n="cart.total">Итого</small><b id="q-bar-total"></b></div><button class="btn btn-sand" type="submit" data-i18n="m.submit">Отправить заявку</button></div>
+        <div class="q-bar" id="q-bar"><div class="q-bar-t"><small><span data-i18n="cart.total">Итого</span> <span id="q-bar-usd"></span></small><b id="q-bar-total"></b></div><button class="btn btn-sand" type="submit" data-i18n="m.submit">Отправить заявку</button></div>
       </form>
       <div class="q-stay" id="q-stay" hidden role="alertdialog" aria-labelledby="q-stay-t">
         <p id="q-stay-t" data-i18n="q.stay.t">Заявка ещё не отправлена. Отправить её сейчас?</p>
@@ -2809,18 +2814,44 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
     var total = 0; rows.forEach(function (r) { total += r.sum; });
     return { rows: rows, total: total, from: !!o.boat || more };
   }
-  // draws the summary into box; t(key) gives the text in the page language
+  // dong to a dollar: a built-in value (mid-market, Dec 2026; 25,900-26,450 all year) until /api/rate answers.
+  // cartRate(done) asks in the background, after the page is ready, and keeps the answer in the browser for 12 hours.
+  var USD_RATE = 26300, rateAsked = false;
+  function cartRate(done) {
+    var KEY = "pt_usd_rate";
+    try { var c = JSON.parse(localStorage.getItem(KEY) || "null"); if (c && c.vnd && Date.now() - c.t < 12 * 3600e3) { USD_RATE = c.vnd; if (done) done(); return; } } catch (e) {}
+    if (rateAsked || !window.fetch) return; rateAsked = true;
+    var go = function () {
+      fetch("/api/rate").then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (!j || !(j.vnd > 20000 && j.vnd < 40000)) return;
+        USD_RATE = j.vnd; try { localStorage.setItem(KEY, JSON.stringify({ vnd: j.vnd, t: Date.now() })); } catch (e) {}
+        if (done) done();
+      }).catch(function () {});
+    };
+    if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2000 }); else setTimeout(go, 300);
+  }
+  function cartUsd(n, l) { return l === "vi" || !n ? "" : "\u2248 $" + String(Math.round(n / USD_RATE)).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  // draws the summary into box; t(key) gives the text in the page language. Each line on its own,
+  // with spaces between the parts, so it reads well and copies as text without numbers running together
   function cartDraw(box, r, l, t, title, date) {
     var el = function (tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+    var sp = function (parent) { parent.appendChild(document.createTextNode(" ")); };
     box.textContent = "";
     box.appendChild(el("div", "cart-h", t("cart.h")));
-    var top = el("div", "cart-tour", title); if (date) { top.appendChild(el("span", "cart-date", " · " + date)); } box.appendChild(top);
+    box.appendChild(el("div", "cart-tour", title));
+    if (date) box.appendChild(el("div", "cart-date", date));
     r.rows.forEach(function (x) {
-      var row = el("div", "cart-row"), left = el("span", null, t("cart." + x.k) + (x.n != null ? " " + x.n + " × " + cartMoney(x.price, l) : ""));
-      row.appendChild(left); row.appendChild(el("span", "cart-sum", (r.from && x.k === "boat" ? t("cart.from") + " " : "") + cartMoney(x.sum, l))); box.appendChild(row);
+      var row = el("div", "cart-row"), left = el("span", "cart-l");
+      left.appendChild(el("span", null, t("cart." + x.k)));
+      if (x.n != null) { sp(left); left.appendChild(el("small", null, x.n + " \u00d7 " + cartMoney(x.price, l))); }
+      row.appendChild(left); sp(row);
+      row.appendChild(el("span", "cart-sum", (r.from && x.k === "boat" ? t("cart.from") + " " : "") + cartMoney(x.sum, l))); box.appendChild(row);
     });
-    var tot = el("div", "cart-total"); tot.appendChild(el("span", null, t("cart.total")));
-    tot.appendChild(el("b", null, (r.from ? t("cart.from") + " " : "") + cartMoney(r.total, l))); box.appendChild(tot);
+    var tot = el("div", "cart-total"), tv = el("span", "cart-tv"), usd = cartUsd(r.total, l);
+    tot.appendChild(el("span", null, t("cart.total"))); sp(tot);
+    tv.appendChild(el("b", null, (r.from ? t("cart.from") + " " : "") + cartMoney(r.total, l)));
+    if (usd) { sp(tv); tv.appendChild(el("small", null, usd)); }
+    tot.appendChild(tv); box.appendChild(tot);
     box.appendChild(el("p", "cart-pay", t("q.cash")));
   }
   // one line for the booking you receive, always in English
@@ -2924,10 +2955,11 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
     var r = cartCalc({ adult: PRICE[tour], kid: KID[tour], adults: $("#q-adults").value, children: $("#q-children").value,
       per: priv && pv.per, min: pv && pv.min, boat: priv && pv.boat });
     var dv = $("#q-date").value, date = "";
-    if (dv) { try { date = new Date(dv + "T00:00:00Z").toLocaleDateString({ ru: "ru-RU", en: "en-GB", fr: "fr-FR", vi: "vi-VN" }[lang], { day: "numeric", month: "long", timeZone: "UTC" }); } catch (e) { date = dv; } }
+    if (dv) { try { date = new Date(dv + "T00:00:00Z").toLocaleDateString({ ru: "ru-RU", en: "en-GB", fr: "fr-FR", vi: "vi-VN" }[lang], { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }); } catch (e) { date = dv; } }
     var title = (qForm.querySelector('input[name="q-tour"]:checked + span b') || {}).textContent || "";
     box.hidden = false; cartDraw(box, r, lang, tx, title, date);
     $("#q-bar-total").textContent = (r.from ? tx("cart.from") + " " : "") + cartMoney(r.total, lang);
+    $("#q-bar-usd").textContent = cartUsd(r.total, lang);
     return r;
   }
   // weekdays the chosen tour runs on, or null; the wooden boat schedule does not apply to the private boat
@@ -2975,6 +3007,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
     qForm.querySelector('input[name="q-fmt"][value="' + (fmt === "private" && PRIVATE[tour] ? "private" : "group") + '"]').checked = true;
     if (fmt === "private" && PRIVATE[tour] && PRIVATE[tour].min && qGuests() < PRIVATE[tour].min) $("#q-adults").value = String(PRIVATE[tour].min);
     syncFmt(); qCal.close(); qCal.sync(true); qCart();   // the nearest day that fits is filled in
+    cartRate(function () { if (!modal.hidden) qCart(); });
     modal.hidden = false;
     document.documentElement.classList.add("modal-open");
     updateSticky();

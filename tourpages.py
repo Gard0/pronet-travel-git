@@ -329,7 +329,7 @@ def page(tid, lang, d, data, ctx):
     if (PV) { var nt = $("t-pv-note"); nt.hidden = !priv; nt.textContent = priv ? tx("pv.note") + (short ? " " + tx("pv.min") : "") : ""; nt.classList.toggle("warn", !!short); }
     var r = cartCalc({ adult: PR.adult, kid: PR.kid, adults: $("t-adults").value, children: $("t-children").value, per: priv && PV.per, min: PV && PV.min, boat: priv && PV.boat });
     var dv = $("t-date").value, date = "";
-    if (dv) { try { date = new Date(dv + "T00:00:00Z").toLocaleDateString({ ru: "ru-RU", en: "en-GB", fr: "fr-FR", vi: "vi-VN" }[L], { day: "numeric", month: "long", timeZone: "UTC" }); } catch (x) { date = dv; } }
+    if (dv) { try { date = new Date(dv + "T00:00:00Z").toLocaleDateString({ ru: "ru-RU", en: "en-GB", fr: "fr-FR", vi: "vi-VN" }[L], { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }); } catch (x) { date = dv; } }
     cartDraw($("t-cart"), r, L, tx, TITLE, date); return r;
   }
   function tDays() { return SCHEDULE[TID] && !isPriv() ? SCHEDULE[TID] : null; }   // the wooden boat schedule does not apply to the private boat
@@ -342,6 +342,7 @@ def page(tid, lang, d, data, ctx):
     tCal.sync(); draw();
   });
   tCal.sync(); draw();   // the nearest day that fits is filled in
+  cartRate(draw);        // the dollar rate, in the background
   f.addEventListener("submit", function (e) {
     e.preventDefault();
     var dt = $("t-date");
