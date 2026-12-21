@@ -598,6 +598,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
   .q-field span{display:block;font-weight:700;font-size:13px;margin-bottom:5px}
   .q-field input{display:block;width:100%;min-height:50px;border:1.5px solid #d8d0c2;background:#fff;border-radius:12px;padding:12px 14px;font-size:16px;line-height:24px;color:var(--navy);-webkit-appearance:none;appearance:none}
   .q-field input:focus{outline:none;border-color:var(--sand);box-shadow:0 0 0 3px rgba(201,166,107,.25)}
+  .q-field small.q-hint{display:block;margin-top:6px;font-size:13px;line-height:1.45;color:var(--muted)}
   .q-field input.bad{border-color:#c0563f}
   .q-dateb{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:50px;border:1.5px solid #d8d0c2;background:#fff;border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;line-height:24px;color:var(--navy);text-align:left;cursor:pointer}
   .q-dateb:focus-visible,.q-dateb[aria-expanded="true"]{outline:none;border-color:var(--sand);box-shadow:0 0 0 3px rgba(201,166,107,.25)}
@@ -1471,7 +1472,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
         <div class="q-step" id="q-s-contact"><span class="q-num">4</span><span data-i18n="q.s.contact">Как с вами связаться</span></div>
         <label class="q-field"><span data-i18n="form.name">Имя</span><input id="q-name" type="text" autocomplete="name" enterkeyhint="next" data-i18n-ph="form.name.ph" placeholder="Как к вам обращаться"></label>
         <label class="q-field"><span data-i18n="form.contact">Телефон или Telegram / Zalo</span><input id="q-contact" type="text" autocomplete="tel" enterkeyhint="send" data-i18n-ph="form.contact.ph" placeholder="+84 … или @username"></label>
-        <label class="q-field" id="q-email-f" hidden><span data-i18n="q.email">E-mail для подтверждения (необязательно)</span><input id="q-email" type="email" autocomplete="email" inputmode="email" enterkeyhint="send" placeholder="name@mail.com"></label>
+        <label class="q-field" id="q-email-f" hidden><span data-i18n="q.email">E-mail для подтверждения (необязательно)</span><input id="q-email" type="email" autocomplete="email" inputmode="email" enterkeyhint="send" placeholder="name@mail.com"><small class="q-hint" data-i18n="q.email.hint">Пришлём номер заявки, детали тура и наши контакты, чтобы всё было под рукой. Без рекламы и рассылок. Можно не заполнять: после отправки заявку можно сохранить скриншотом или в Telegram.</small></label>
         </div>
         <aside class="q-side">
         <div class="cart" id="q-cart" aria-live="polite"></div>
@@ -1628,6 +1629,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "conf.mst": "MST (ИНН)",
       "q.email": "E-mail для подтверждения (необязательно)",
       "q.email.bad": "Проверьте e-mail: похоже, в нём опечатка.",
+      "q.email.hint": "Пришлём номер заявки, детали тура и наши контакты, чтобы всё было под рукой. Без рекламы и рассылок. Можно не заполнять: после отправки заявку можно сохранить скриншотом или в Telegram.",
       "conf.mailsent": "Подтверждение придёт на {m} в течение нескольких минут. Если письма нет, загляните в папку «Спам».",
       "conf.shot": "Сделайте скриншот этого экрана или сохраните подтверждение одной из кнопок ниже.",
       "conf.img": "Сохранить картинкой",
@@ -1901,6 +1903,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "conf.mst": "Tax ID (MST)",
       "q.email": "Email for the confirmation (optional)",
       "q.email.bad": "Please check the email address, it looks like a typo.",
+      "q.email.hint": "We’ll send your booking number, tour details and our contacts, so everything is at hand. No ads or newsletters. You can leave it empty: after sending, you can save the booking as a screenshot or in Telegram.",
       "conf.mailsent": "A confirmation is on its way to {m} and will arrive within a few minutes. If you don’t see it, check your spam folder.",
       "conf.shot": "Take a screenshot of this screen or save the confirmation with one of the buttons below.",
       "conf.img": "Save as image",
@@ -2202,6 +2205,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "conf.mst": "N° fiscal (MST)",
       "q.email": "E-mail pour la confirmation (facultatif)",
       "q.email.bad": "Vérifiez l’adresse e-mail, elle semble contenir une faute de frappe.",
+      "q.email.hint": "Nous vous enverrons le numéro de demande, les détails de l’excursion et nos contacts, pour tout avoir sous la main. Ni publicité ni newsletter. Facultatif : après l’envoi, vous pourrez enregistrer la demande en capture d’écran ou dans Telegram.",
       "conf.mailsent": "Une confirmation arrive sur {m} d’ici quelques minutes. Si vous ne la voyez pas, regardez dans les spams.",
       "conf.shot": "Faites une capture d’écran ou enregistrez la confirmation avec l’un des boutons ci-dessous.",
       "conf.img": "Enregistrer en image",
@@ -2479,6 +2483,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "conf.mst": "MST",
       "q.email": "Email để nhận xác nhận (không bắt buộc)",
       "q.email.bad": "Vui lòng kiểm tra lại email, có vẻ bị gõ nhầm.",
+      "q.email.hint": "Chúng tôi sẽ gửi mã yêu cầu, thông tin tour và liên hệ của chúng tôi để bạn tiện theo dõi. Không quảng cáo, không gửi tin hàng loạt. Có thể bỏ trống: sau khi gửi, bạn có thể chụp màn hình hoặc lưu yêu cầu vào Telegram.",
       "conf.mailsent": "Xác nhận sẽ được gửi đến {m} trong vài phút. Nếu không thấy, hãy kiểm tra thư mục Spam.",
       "conf.shot": "Hãy chụp màn hình này hoặc lưu xác nhận bằng một trong các nút bên dưới.",
       "conf.img": "Lưu thành ảnh",
@@ -3109,13 +3114,12 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
     try { pic = confImage(o); } catch (e) {}
     if (pic) { var a0 = el("button", "btn btn-dark conf-img", t("conf.img")); a0.type = "button"; a0.onclick = function () { confSave(pic, o.id + ".png"); }; keep.appendChild(a0); }
     var a1 = el("a", "btn btn-dark", t("conf.tg")); a1.href = "https://t.me/share/url?url=" + encodeURIComponent("https://" + CO.site) + "&text=" + encodeURIComponent(text); a1.target = "_blank"; a1.rel = "noopener";
-    var a2 = el("a", "btn btn-ghost", t("conf.mail")); a2.href = "mailto:?subject=" + encodeURIComponent(t("conf.no") + " " + o.id + " \u2014 PRONET Travel") + "&body=" + encodeURIComponent(text);
     var b3 = el("button", "btn btn-ghost", t("conf.copy")); b3.type = "button";
     b3.onclick = function () {
       var done = function () { b3.textContent = t("conf.copied"); setTimeout(function () { b3.textContent = t("conf.copy"); }, 2200); };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { window.prompt("", text); }); else window.prompt("", text);
     };
-    keep.appendChild(a1); if (!o.mail) keep.appendChild(a2); keep.appendChild(b3); box.appendChild(keep);
+    keep.appendChild(a1); keep.appendChild(b3); box.appendChild(keep);
     box.appendChild(el("p", "conf-h", t("conf.contacts")));
     var cs = el("div", "conf-keep conf-cs"), c1 = el("a", "btn btn-ghost", "Telegram " + CO.tg), c2 = el("a", "btn btn-ghost", "Zalo " + CO.zalo);
     c1.href = CO.tgUrl; c2.href = CO.zaloUrl; c1.target = c2.target = "_blank"; c1.rel = c2.rel = "noopener"; cs.appendChild(c1); cs.appendChild(c2); box.appendChild(cs);

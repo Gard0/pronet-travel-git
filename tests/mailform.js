@@ -28,7 +28,7 @@ const B = process.argv[2] || 'http://localhost:8772';
   ok(on === await p.isVisible('#q-conf .conf-mail'), 'e-mail notice only when an e-mail was given');
   if (on) ok((await p.textContent('#q-conf .conf-mail')).includes('anna@mail.ru'), 'notice names the address');
   ok((await p.textContent('#q-conf .conf-tip')).includes('скриншот'), 'screenshot tip');
-  ok(on !== await p.isVisible('#q-conf a[href^="mailto:"]'), '"by email" button only when no e-mail was sent');
+  ok(!await p.$('#q-conf a[href^="mailto:"]'), 'no "by email" button');
   const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 4000 }), p.click('#q-conf .conf-img')]);
   const file = await dl.path(), buf = require('fs').readFileSync(file);
   ok(/^PT-1217-\d{3}\.png$/.test(dl.suggestedFilename()) && buf.slice(1, 4).toString() === 'PNG' && buf.length > 20000, 'image downloaded: ' + dl.suggestedFilename() + ' ' + buf.length + ' bytes');

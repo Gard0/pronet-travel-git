@@ -19,7 +19,7 @@ const B = process.argv[2] || 'http://localhost:8772';
   const text = decodeURIComponent(new URL(await p.getAttribute('#q-conf a[href^="https://t.me/share"]', 'href')).searchParams.get('text'));
   for (const part of ['Заявка № ' + sent + ' принята', 'Пятница, 18 декабря', 'Итого: 1 920 000 ₫ (≈ $73)', 'Что дальше:', '@Boat_nhatrang', 'CÔNG TY TNHH PRONET SERVICES', '4202052054'])
     ok(text.replace(/\u00a0/g, ' ').includes(part), 'text has "' + part + '"');
-  ok(/^mailto:\?subject=/.test(await p.getAttribute('#q-conf a[href^="mailto:"]', 'href')), 'mail link');
+  ok(!await p.$('#q-conf a[href^="mailto:"]'), 'no "by email" button (it did nothing on phones without a mail app)');
   await p.goto(B + '/en/tours/nha-trang-bay-boat-tour/', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(400);
   await p.fill('#t-name', 'Tom'); await p.fill('#t-contact', '@tom'); await p.click('#book button[type=submit]'); await p.waitForTimeout(900);
   const sent2 = decodeURIComponent((posted[1] || '').match(/order=([^&]*)/)[1]);

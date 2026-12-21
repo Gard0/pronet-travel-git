@@ -297,7 +297,7 @@ def page(tid, lang, d, data, ctx):
           <p class="tp-hp" aria-hidden="true"><label>Don’t fill this out: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
           <label class="q-field"><span>%(f_name)s</span><input id="t-name" type="text" autocomplete="name" placeholder="%(f_name_ph)s"></label>
           <label class="q-field"><span>%(f_contact)s</span><input id="t-contact" type="text" autocomplete="tel" placeholder="%(f_contact_ph)s"></label>
-          <label class="q-field" id="t-email-f" hidden><span>%(f_email)s</span><input id="t-email" type="email" autocomplete="email" inputmode="email" placeholder="name@mail.com"></label>
+          <label class="q-field" id="t-email-f" hidden><span>%(f_email)s</span><input id="t-email" type="email" autocomplete="email" inputmode="email" placeholder="name@mail.com"><small class="q-hint">%(f_email_hint)s</small></label>
           <div class="cart" id="t-cart" aria-live="polite"></div>
           <button class="btn btn-sand btn-shine" type="submit">%(m_submit)s</button>
           <div class="form-msg" id="t-msg" role="status" aria-live="polite"></div>
@@ -386,7 +386,7 @@ def page(tid, lang, d, data, ctx):
            h_prog=e(d['det.prog']), prog=prog, approx=('<p class="ts-approx">%s</p>' % e(d['det.approx'])) if c['approx'] else '',
            h_incl=e(d['det.incl']), incl=incl, extra_box=('<div><h2>%s</h2><ul class="ts-list no">%s</ul></div>' % (e(d['det.extra']), extra)) if extra else '',
            h_note=e(d['det.note']), note=e(c['note']), m_title=e(d['m.title']), m_lead=e(d['m.lead']), f_name=e(d['form.name']), f_name_ph=ea(d['form.name.ph']),
-           f_contact=e(d['form.contact']), f_email=e(d['q.email']), f_contact_ph=ea(d['form.contact.ph']), m_submit=e(d['m.submit']), m_note=e(d['m.note']), price=e(price), kid=e(kid),
+           f_contact=e(d['form.contact']), f_email=e(d['q.email']), f_email_hint=e(d['q.email.hint']), f_contact_ph=ea(d['form.contact.ph']), m_submit=e(d['m.submit']), m_note=e(d['m.note']), price=e(price), kid=e(kid),
            write=e(WORDS['write'][lang]), ico_tg=ICO_TG, others_h=e(WORDS['others'][lang]), others=others, rights=e(d['footer.rights']),
            j_check=json.dumps(d['form.check'], ensure_ascii=False), j_ok=json.dumps(d['form.ok'], ensure_ascii=False), j_err=json.dumps(d['form.err'], ensure_ascii=False),
            j_tour=json.dumps(tour_en), j_tid=json.dumps(tid), lang_en=lang_en, pv_offer=pv_offer, pv_field=pv_field, j_pv=j_pv, order=order_fields(d), j_price=j_price, j_t=j_t,
