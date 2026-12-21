@@ -13,6 +13,10 @@ SEO = {
 SEO['x'] = SEO['en']
 
 src = open(SRC, encoding='utf-8').read()
+# confirmation e-mails to guests: on once the mailbox is set in Netlify (environment variables MAIL_USER and MAIL_PASS, see README)
+assert 'var MAIL_ON = false;' in src
+if os.environ.get('MAIL_USER') and os.environ.get('MAIL_PASS'):
+    src = src.replace('var MAIL_ON = false;', 'var MAIL_ON = true;')
 
 # read the four dictionaries from the page's own script
 def dict_for(lang):
@@ -151,6 +155,16 @@ CTX = {'BASE': BASE, 'logo': LOGO, 'srcset': srcset,
        'gtm': src[src.index('<!-- Google Tag Manager'):src.index('<!-- End Google Tag Manager -->') + len('<!-- End Google Tag Manager -->')],
        'fonts': lambda l: '\n'.join('<link rel="preload" as="font" type="font/woff2" href="/fonts/manrope-%s.woff2" crossorigin>' % f for f in ['latin'] + {'ru': ['cyrillic'], 'vi': ['vietnamese']}.get(l, []))}
 TOUR_URLS = []
+# texts for the confirmation e-mail (netlify/functions/submission-created): taken from the page, so the e-mail says what the screen says
+MAIL_KEYS = ['conf.no', 'conf.got', 'conf.next', 'conf.s1', 'conf.s2', 'conf.s3', 'conf.contacts', 'conf.mst', 'cart.adults', 'cart.children', 'cart.group',
+             'cart.boat', 'cart.total', 'cart.from', 'mail.hi', 'mail.lead', 'mail.tour', 'mail.date', 'mail.reply', 'mail.why']
+_co = re.search(r'var CO = \{(.*?)\};', src, re.S).group(1)
+MAIL = {'langs': {l: dict({k: D[l][k] for k in MAIL_KEYS}, tours={tid: D[l][TDATA['TS'][tid]['title']] for tid in tourpages.SLUG}) for l in ['ru', 'en', 'fr', 'vi']},
+        'tour_en': {k: v for k, v in TDATA['TOUR_EN'].items() if k != 'other'},
+        'co': json.loads('{' + re.sub(r'(^|,\s*)(\w+):', r'\1"\2":', _co.strip()) + '}')}
+_mf = 'netlify/functions/submission-created/texts.mjs'
+os.makedirs(os.path.dirname(_mf), exist_ok=True)
+open(_mf, 'w', encoding='utf-8').write('// Written by build.py from site2/index.html, do not edit by hand.\nexport default ' + json.dumps(MAIL, ensure_ascii=False, indent=1, sort_keys=True) + ';\n')
 for tid, slug in tourpages.SLUG.items():
     for l in ['ru', 'en', 'fr', 'vi']:
         os.makedirs('%s/%s/tours/%s' % (OUT, l, slug), exist_ok=True)

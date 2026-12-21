@@ -225,7 +225,8 @@ def page(tid, lang, d, data, ctx):
     pv = PRIVATE.get(tid)
     tkeys = ['cart.h', 'cart.adults', 'cart.children', 'cart.group', 'cart.boat', 'cart.total', 'cart.from', 'q.cash', 'pv.min',
              'cal.pick', 'cal.days', 'cal.cutoff', 'cal.prev', 'cal.next', 'cal.late',
-             'conf.no', 'conf.got', 'conf.next', 'conf.s1', 'conf.s2', 'conf.s3', 'conf.keep', 'conf.tg', 'conf.mail', 'conf.copy', 'conf.copied', 'conf.contacts', 'conf.mst']
+             'conf.no', 'conf.got', 'conf.next', 'conf.s1', 'conf.s2', 'conf.s3', 'conf.keep', 'conf.tg', 'conf.mail', 'conf.copy', 'conf.copied', 'conf.contacts', 'conf.mst',
+             'conf.mailsent', 'conf.shot', 'conf.img', 'q.email.bad']
     j_t = dict((k, d[k]) for k in tkeys)
     if pv: j_t['pv.note'] = d[pv['note']]
     j_t = json.dumps(j_t, ensure_ascii=False).replace('</', '<\\/')
@@ -296,6 +297,7 @@ def page(tid, lang, d, data, ctx):
           <p class="tp-hp" aria-hidden="true"><label>Don’t fill this out: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
           <label class="q-field"><span>%(f_name)s</span><input id="t-name" type="text" autocomplete="name" placeholder="%(f_name_ph)s"></label>
           <label class="q-field"><span>%(f_contact)s</span><input id="t-contact" type="text" autocomplete="tel" placeholder="%(f_contact_ph)s"></label>
+          <label class="q-field" id="t-email-f" hidden><span>%(f_email)s</span><input id="t-email" type="email" autocomplete="email" inputmode="email" placeholder="name@mail.com"></label>
           <div class="cart" id="t-cart" aria-live="polite"></div>
           <button class="btn btn-sand btn-shine" type="submit">%(m_submit)s</button>
           <div class="form-msg" id="t-msg" role="status" aria-live="polite"></div>
@@ -324,6 +326,7 @@ def page(tid, lang, d, data, ctx):
   var TID = %(j_tid)s, PV = %(j_pv)s, PR = %(j_price)s, T = %(j_t)s, L = "%(lang)s", TITLE = %(j_title)s;   // private option (or null), prices, texts
   var tx = function (k) { return T[k] || ""; }, $ = function (i) { return document.getElementById(i); };
 %(cart)s
+  $("t-email-f").hidden = !MAIL_ON;
   function isPriv() { return !!PV && f.querySelector('input[name="t-fmt"][value="private"]').checked; }
   function people() { return (parseInt($("t-adults").value, 10) || 0) + (parseInt($("t-children").value, 10) || 0); }
   function draw() {
@@ -352,16 +355,19 @@ def page(tid, lang, d, data, ctx):
     if (!n.value.trim() || !c.value.trim()) { msg.className = "form-msg err"; msg.textContent = %(j_check)s; (n.value.trim() ? c : n).focus(); return; }
     var priv = isPriv();
     if (priv && PV.min && people() < PV.min) { msg.className = "form-msg err"; msg.textContent = tx("pv.min"); $("t-adults").focus(); return; }
+    var em = $("t-email"), mail = MAIL_ON ? em.value.trim() : "";
+    if (mail && !mailOk(mail)) { em.classList.add("bad"); msg.className = "form-msg err"; msg.textContent = tx("q.email.bad"); em.focus(); return; }
+    if (MAIL_ON && !mail && mailOk(c.value.trim())) mail = c.value.trim();   // an e-mail typed as the contact counts too
     var r = draw(), oid = orderId(), dv = $("t-date").value;
     var oDate = dv ? new Date(dv + "T00:00:00Z").toLocaleDateString({ ru: "ru-RU", en: "en-GB", fr: "fr-FR", vi: "vi-VN" }[L], { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }) : "";
     var body = ["form-name=contact", "bot-field=", "order=" + encodeURIComponent(oid), "name=" + encodeURIComponent(n.value.trim()), "contact=" + encodeURIComponent(c.value.trim()),
       "date=" + encodeURIComponent(dt.value), "adults=" + encodeURIComponent($("t-adults").value), "children=" + encodeURIComponent($("t-children").value),
-      "total=" + encodeURIComponent(cartText(r)), "format=" + encodeURIComponent(PV ? (priv ? PV.en : "Shared group") : ""),
+      "total=" + encodeURIComponent(cartText(r)), "guests=" + encodeURIComponent(people() + (/\\+/.test($("t-adults").value + $("t-children").value) ? "+" : "")), "email=" + encodeURIComponent(mail), "lang=%(lang)s", "format=" + encodeURIComponent(PV ? (priv ? PV.en : "Shared group") : ""),
       "tour=" + encodeURIComponent(%(j_tour)s), "source=" + encodeURIComponent("Tour page, site language: %(lang_en)s")].join("&");
     var btn = f.querySelector("button"); btn.disabled = true; msg.className = "form-msg"; msg.textContent = "…";
     fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body })
       .then(function (res) { if (!res.ok) throw 0; msg.className = "form-msg ok"; msg.textContent = %(j_ok)s;
-        var cf = $("t-conf"); confDraw(cf, { id: oid, title: TITLE, date: oDate, r: r, l: L, t: tx }); cf.hidden = false;
+        var cf = $("t-conf"); confDraw(cf, { id: oid, title: TITLE, date: oDate, r: r, l: L, t: tx, mail: mail }); cf.hidden = false;
         try { cf.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (x) {}
         f.reset(); tCal.sync(); draw();
         try { window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: "pt_generate_lead", tour: %(j_tid)s, place: "tour_page" }); } catch (x) {} })
@@ -380,7 +386,7 @@ def page(tid, lang, d, data, ctx):
            h_prog=e(d['det.prog']), prog=prog, approx=('<p class="ts-approx">%s</p>' % e(d['det.approx'])) if c['approx'] else '',
            h_incl=e(d['det.incl']), incl=incl, extra_box=('<div><h2>%s</h2><ul class="ts-list no">%s</ul></div>' % (e(d['det.extra']), extra)) if extra else '',
            h_note=e(d['det.note']), note=e(c['note']), m_title=e(d['m.title']), m_lead=e(d['m.lead']), f_name=e(d['form.name']), f_name_ph=ea(d['form.name.ph']),
-           f_contact=e(d['form.contact']), f_contact_ph=ea(d['form.contact.ph']), m_submit=e(d['m.submit']), m_note=e(d['m.note']), price=e(price), kid=e(kid),
+           f_contact=e(d['form.contact']), f_email=e(d['q.email']), f_contact_ph=ea(d['form.contact.ph']), m_submit=e(d['m.submit']), m_note=e(d['m.note']), price=e(price), kid=e(kid),
            write=e(WORDS['write'][lang]), ico_tg=ICO_TG, others_h=e(WORDS['others'][lang]), others=others, rights=e(d['footer.rights']),
            j_check=json.dumps(d['form.check'], ensure_ascii=False), j_ok=json.dumps(d['form.ok'], ensure_ascii=False), j_err=json.dumps(d['form.err'], ensure_ascii=False),
            j_tour=json.dumps(tour_en), j_tid=json.dumps(tid), lang_en=lang_en, pv_offer=pv_offer, pv_field=pv_field, j_pv=j_pv, order=order_fields(d), j_price=j_price, j_t=j_t,

@@ -707,11 +707,14 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
   .conf-no{margin:0 0 12px;text-align:center;font-size:20px;font-weight:800;letter-spacing:.3px;color:var(--sand-dark)}
   .conf .cart{margin:0 0 6px}
   .conf-h{margin:16px 0 8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sand-dark)}
+  .conf-mail{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#e8f3ea;color:#2c6a3d;font-size:14.5px;line-height:1.45;text-align:left}
+  .conf-tip{margin:-2px 0 10px;color:var(--muted);font-size:14px;line-height:1.45;text-align:left}
   .conf-steps{margin:0;padding-left:20px;color:var(--navy);font-size:15px;line-height:1.5}
   .conf-steps li+li{margin-top:4px}
   .conf-keep{display:flex;flex-wrap:wrap;gap:8px}
   .conf-keep .btn{flex:1 1 140px;min-height:46px;padding:0 14px;font-size:15px}
   .conf-cs .btn{flex-basis:100%;white-space:nowrap}
+  @media (max-width:560px){.conf-keep .btn{flex-basis:100%}}
   @media (min-width:900px){.conf-cs .btn{flex-basis:200px}}
   .conf-co{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.5;color:var(--muted)}
   .conf-co b{color:var(--navy);font-weight:700}
@@ -1251,7 +1254,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       <form class="lead-form" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" id="lead-form">
         <input type="hidden" name="form-name" value="contact">
         <!-- fields sent by the quick booking window and the tour pages: Netlify drops any field not declared here ("message" is the textarea below) -->
-        <input type="hidden" name="adults"><input type="hidden" name="children"><input type="hidden" name="hotel"><input type="hidden" name="format"><input type="hidden" name="total"><input type="hidden" name="order">
+        <input type="hidden" name="adults"><input type="hidden" name="children"><input type="hidden" name="hotel"><input type="hidden" name="format"><input type="hidden" name="total"><input type="hidden" name="order"><input type="hidden" name="email"><input type="hidden" name="lang">
         <p class="hp" aria-hidden="true"><label>Don’t fill this out: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
 
         <div class="field">
@@ -1468,6 +1471,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
         <div class="q-step" id="q-s-contact"><span class="q-num">4</span><span data-i18n="q.s.contact">Как с вами связаться</span></div>
         <label class="q-field"><span data-i18n="form.name">Имя</span><input id="q-name" type="text" autocomplete="name" enterkeyhint="next" data-i18n-ph="form.name.ph" placeholder="Как к вам обращаться"></label>
         <label class="q-field"><span data-i18n="form.contact">Телефон или Telegram / Zalo</span><input id="q-contact" type="text" autocomplete="tel" enterkeyhint="send" data-i18n-ph="form.contact.ph" placeholder="+84 … или @username"></label>
+        <label class="q-field" id="q-email-f" hidden><span data-i18n="q.email">E-mail для подтверждения (необязательно)</span><input id="q-email" type="email" autocomplete="email" inputmode="email" enterkeyhint="send" placeholder="name@mail.com"></label>
         </div>
         <aside class="q-side">
         <div class="cart" id="q-cart" aria-live="polite"></div>
@@ -1622,6 +1626,17 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "conf.copied": "Скопировано",
       "conf.contacts": "Наши контакты",
       "conf.mst": "MST (ИНН)",
+      "q.email": "E-mail для подтверждения (необязательно)",
+      "q.email.bad": "Проверьте e-mail: похоже, в нём опечатка.",
+      "conf.mailsent": "Подтверждение придёт на {m} в течение нескольких минут. Если письма нет, загляните в папку «Спам».",
+      "conf.shot": "Сделайте скриншот этого экрана или сохраните подтверждение одной из кнопок ниже.",
+      "conf.img": "Сохранить картинкой",
+      "mail.hi": "Здравствуйте!",
+      "mail.lead": "Спасибо за заявку. Сохраните это письмо: в нём номер заявки и всё, что вы выбрали.",
+      "mail.tour": "Тур",
+      "mail.date": "Дата",
+      "mail.reply": "Чтобы что-то изменить, ответьте на это письмо или напишите нам в Telegram или Zalo.",
+      "mail.why": "Письмо отправлено автоматически: на сайте travel.pronetservicesvn.com оставили заявку с этим адресом. Если это были не вы, просто удалите его.",
       "det.copied": "Ссылка скопирована",
       "det.more": "Подробнее", "det.prog": "Программа", "det.incl": "Входит в стоимость", "det.extra": "Оплачивается отдельно", "det.note": "Важно знать", "det.approx": "Время примерное.",
       "x1.tag": "Делюкс",
@@ -1884,6 +1899,17 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "conf.copied": "Copied",
       "conf.contacts": "Our contacts",
       "conf.mst": "Tax ID (MST)",
+      "q.email": "Email for the confirmation (optional)",
+      "q.email.bad": "Please check the email address, it looks like a typo.",
+      "conf.mailsent": "A confirmation is on its way to {m} and will arrive within a few minutes. If you don’t see it, check your spam folder.",
+      "conf.shot": "Take a screenshot of this screen or save the confirmation with one of the buttons below.",
+      "conf.img": "Save as image",
+      "mail.hi": "Hello!",
+      "mail.lead": "Thank you for your booking request. Please keep this email: it has your booking number and everything you chose.",
+      "mail.tour": "Tour",
+      "mail.date": "Date",
+      "mail.reply": "To change anything, reply to this email or message us on Telegram or Zalo.",
+      "mail.why": "This email was sent automatically because a booking request with this address was made on travel.pronetservicesvn.com. If it wasn’t you, simply delete it.",
       "det.copied": "Link copied",
       "det.more": "Details", "det.prog": "Programme", "det.incl": "Included", "det.extra": "Not included", "det.note": "Good to know", "det.approx": "Times are approximate.",
       "x1.tag": "Deluxe",
@@ -2174,6 +2200,17 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "conf.copied": "Copié",
       "conf.contacts": "Nos contacts",
       "conf.mst": "N° fiscal (MST)",
+      "q.email": "E-mail pour la confirmation (facultatif)",
+      "q.email.bad": "Vérifiez l’adresse e-mail, elle semble contenir une faute de frappe.",
+      "conf.mailsent": "Une confirmation arrive sur {m} d’ici quelques minutes. Si vous ne la voyez pas, regardez dans les spams.",
+      "conf.shot": "Faites une capture d’écran ou enregistrez la confirmation avec l’un des boutons ci-dessous.",
+      "conf.img": "Enregistrer en image",
+      "mail.hi": "Bonjour,",
+      "mail.lead": "Merci pour votre demande de réservation. Gardez cet e-mail : il contient votre numéro de demande et tout ce que vous avez choisi.",
+      "mail.tour": "Excursion",
+      "mail.date": "Date",
+      "mail.reply": "Pour modifier quoi que ce soit, répondez à cet e-mail ou écrivez-nous sur Telegram ou Zalo.",
+      "mail.why": "Cet e-mail a été envoyé automatiquement suite à une demande de réservation faite avec cette adresse sur travel.pronetservicesvn.com. Si ce n’était pas vous, supprimez-le simplement.",
       "det.copied": "Lien copié",
       "det.more": "Détails", "det.prog": "Programme", "det.incl": "Inclus", "det.extra": "Non inclus", "det.note": "Bon à savoir", "det.approx": "Horaires indicatifs.",
       "x1.tag": "Deluxe",
@@ -2440,6 +2477,17 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "conf.copied": "Đã sao chép",
       "conf.contacts": "Liên hệ",
       "conf.mst": "MST",
+      "q.email": "Email để nhận xác nhận (không bắt buộc)",
+      "q.email.bad": "Vui lòng kiểm tra lại email, có vẻ bị gõ nhầm.",
+      "conf.mailsent": "Xác nhận sẽ được gửi đến {m} trong vài phút. Nếu không thấy, hãy kiểm tra thư mục Spam.",
+      "conf.shot": "Hãy chụp màn hình này hoặc lưu xác nhận bằng một trong các nút bên dưới.",
+      "conf.img": "Lưu thành ảnh",
+      "mail.hi": "Xin chào!",
+      "mail.lead": "Cảm ơn bạn đã gửi yêu cầu đặt tour. Hãy giữ lại email này: trong đó có mã yêu cầu và mọi thông tin bạn đã chọn.",
+      "mail.tour": "Tour",
+      "mail.date": "Ngày",
+      "mail.reply": "Nếu muốn thay đổi, hãy trả lời email này hoặc nhắn cho chúng tôi qua Telegram hoặc Zalo.",
+      "mail.why": "Email này được gửi tự động vì có yêu cầu đặt tour với địa chỉ này trên travel.pronetservicesvn.com. Nếu không phải bạn, vui lòng bỏ qua email này.",
       "det.copied": "Đã sao chép liên kết",
       "det.more": "Chi tiết", "det.prog": "Lịch trình", "det.incl": "Giá bao gồm", "det.extra": "Không bao gồm", "det.note": "Lưu ý", "det.approx": "Thời gian chỉ mang tính tham khảo.",
       "x1.tag": "Deluxe",
@@ -2987,6 +3035,8 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
   // The visitor keeps it with one tap: Telegram share (e.g. to Saved Messages), their own mail app, or a copy.
   var CO = { name: "CÔNG TY TNHH PRONET SERVICES", mst: "4202052054", addr: "Lot 57, A3 Street, VCN Phước Long 2, Nam Nha Trang, Khánh Hòa, Vietnam",
     tg: "@Boat_nhatrang", tgUrl: "https://t.me/Boat_nhatrang", zalo: "+84\u00a0389\u00a0935\u00a0306", zaloUrl: "https://zalo.me/84389935306", site: "travel.pronetservicesvn.com" };
+  var MAIL_ON = false;   // build.py switches this on once the mailbox settings are in Netlify (MAIL_USER, MAIL_PASS): then guests may leave an e-mail
+  function mailOk(v) { return /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v); }
   // PT-MMDD-NNN by the Vietnam date: short enough to say on the phone
   function orderId() { var vn = new Date(Date.now() + 7 * 3600e3), p = function (n) { return String(n).padStart(2, "0"); }; return "PT-" + p(vn.getUTCMonth() + 1) + p(vn.getUTCDate()) + "-" + (100 + Math.floor(Math.random() * 900)); }
   // o: { id, title, date, r (from cartCalc), l (language), t (texts) }
@@ -3002,16 +3052,62 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "Telegram: " + CO.tg + " \u00b7 Zalo: " + CO.zalo, CO.site, "", CO.name, t("conf.mst") + " " + CO.mst, CO.addr);
     return L.join("\n");
   }
+  // the confirmation as a picture: on a phone it goes to the share sheet (Save image, Telegram, Notes), on a computer it downloads.
+  // Drawn as soon as the confirmation shows, so the tap itself can open the share sheet (browsers allow that only straight after a tap).
+  function confImage(o) {
+    var t = o.t, W = 1080, P = 80, cs = getComputedStyle(document.documentElement), v = function (n, d) { return (cs.getPropertyValue(n) || "").trim() || d; };
+    var ff = getComputedStyle(document.body).fontFamily || "sans-serif", navy = v("--navy", "#13294b"), sand = v("--sand-dark", "#9a7230"), muted = v("--muted", "#5f6b7a");
+    var c = document.createElement("canvas"), x = c.getContext("2d"), items = [], y;
+    var add = function (txt, size, weight, color, gap) { items.push({ s: String(txt), z: size, w: weight || 400, c: color || navy, g: gap || 0 }); };
+    add("PRONET TRAVEL", 28, 800, sand); add(t("conf.no") + " " + o.id, 60, 800, navy, 18); add(o.title, 40, 700, navy, 36);
+    if (o.date) add(o.date.charAt(0).toUpperCase() + o.date.slice(1), 34, 400, navy, 10);
+    o.r.rows.forEach(function (r, i) { add(t("cart." + r.k) + (r.n != null ? " " + r.n + " \u00d7 " + cartMoney(r.price, o.l) + " = " : ": " + (r.k === "boat" ? t("cart.from") + " " : "")) + cartMoney(r.sum, o.l), 34, 400, navy, i ? 6 : 26); });
+    var usd = cartUsd(o.r.total, o.l);
+    add(t("cart.total") + ": " + (o.r.from ? t("cart.from") + " " : "") + cartMoney(o.r.total, o.l) + (usd ? "  (" + usd + ")" : ""), 42, 800, navy, 18);
+    add(t("conf.next"), 28, 800, sand, 44);
+    ["conf.s1", "conf.s2", "conf.s3"].forEach(function (k, i) { add((i + 1) + ". " + t(k), 32, 400, navy, i ? 8 : 14); });
+    add("Telegram " + CO.tg + "   \u00b7   Zalo " + CO.zalo, 32, 700, navy, 44); add(CO.site, 30, 400, sand, 8);
+    add(CO.name, 26, 700, muted, 40); add(t("conf.mst") + " " + CO.mst, 26, 400, muted, 4); add(CO.addr, 26, 400, muted, 4);
+    var wrap = function (it) {   // splits a line into rows that fit the card
+      x.font = it.w + " " + it.z + "px " + ff;
+      var out = [], cur = "";
+      it.s.split(" ").forEach(function (w) { var n = cur ? cur + " " + w : w; if (cur && x.measureText(n).width > W - 2 * P) { out.push(cur); cur = w; } else cur = n; });
+      out.push(cur); return out;
+    };
+    var H = P + 20; items.forEach(function (it) { it.rows = wrap(it); H += it.g + it.rows.length * it.z * 1.32; }); H += P;
+    c.width = W; c.height = Math.ceil(H);
+    x.fillStyle = "#fdf9f1"; x.fillRect(0, 0, W, c.height);
+    x.fillStyle = sand; x.fillRect(0, 0, W, 14);
+    x.textBaseline = "top"; y = P + 10;
+    items.forEach(function (it) {
+      y += it.g; x.font = it.w + " " + it.z + "px " + ff; x.fillStyle = it.c;
+      it.rows.forEach(function (row) { x.fillText(row, P, y); y += it.z * 1.32; });
+    });
+    return c;
+  }
+  function confSave(c, name) {
+    c.toBlob(function (b) {
+      var file = null; try { file = new File([b], name, { type: "image/png" }); } catch (e) {}
+      var phone = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+      if (phone && file && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file] }).catch(function () {}); return; }
+      var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    }, "image/png");
+  }
   function confDraw(box, o) {
     var el = function (tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
     var t = o.t, text = confText(o);
     box.textContent = "";
     box.appendChild(el("p", "conf-no", t("conf.no") + " " + o.id));
+    if (o.mail) box.appendChild(el("p", "conf-mail", t("conf.mailsent").replace("{m}", o.mail)));
     var card = el("div", "cart"); cartDraw(card, o.r, o.l, t, o.title, o.date, true); box.appendChild(card);
     box.appendChild(el("p", "conf-h", t("conf.next")));
     var ol = el("ol", "conf-steps"); ["conf.s1", "conf.s2", "conf.s3"].forEach(function (k) { ol.appendChild(el("li", null, t(k))); }); box.appendChild(ol);
     box.appendChild(el("p", "conf-h", t("conf.keep")));
-    var keep = el("div", "conf-keep");
+    box.appendChild(el("p", "conf-tip", t("conf.shot")));
+    var keep = el("div", "conf-keep"), pic = null;
+    try { pic = confImage(o); } catch (e) {}
+    if (pic) { var a0 = el("button", "btn btn-dark conf-img", t("conf.img")); a0.type = "button"; a0.onclick = function () { confSave(pic, o.id + ".png"); }; keep.appendChild(a0); }
     var a1 = el("a", "btn btn-dark", t("conf.tg")); a1.href = "https://t.me/share/url?url=" + encodeURIComponent("https://" + CO.site) + "&text=" + encodeURIComponent(text); a1.target = "_blank"; a1.rel = "noopener";
     var a2 = el("a", "btn btn-ghost", t("conf.mail")); a2.href = "mailto:?subject=" + encodeURIComponent(t("conf.no") + " " + o.id + " \u2014 PRONET Travel") + "&body=" + encodeURIComponent(text);
     var b3 = el("button", "btn btn-ghost", t("conf.copy")); b3.type = "button";
@@ -3019,7 +3115,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       var done = function () { b3.textContent = t("conf.copied"); setTimeout(function () { b3.textContent = t("conf.copy"); }, 2200); };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { window.prompt("", text); }); else window.prompt("", text);
     };
-    keep.appendChild(a1); keep.appendChild(a2); keep.appendChild(b3); box.appendChild(keep);
+    keep.appendChild(a1); if (!o.mail) keep.appendChild(a2); keep.appendChild(b3); box.appendChild(keep);
     box.appendChild(el("p", "conf-h", t("conf.contacts")));
     var cs = el("div", "conf-keep conf-cs"), c1 = el("a", "btn btn-ghost", "Telegram " + CO.tg), c2 = el("a", "btn btn-ghost", "Zalo " + CO.zalo);
     c1.href = CO.tgUrl; c2.href = CO.zaloUrl; c1.target = c2.target = "_blank"; c1.rel = c2.rel = "noopener"; cs.appendChild(c1); cs.appendChild(c2); box.appendChild(cs);
@@ -3085,12 +3181,14 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
   });
   qForm.addEventListener("input", function () { qSave(); });
   $("#q-name").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("#q-contact").focus(); } });
+  $("#q-email-f").hidden = !MAIL_ON;
+  if (MAIL_ON) $("#q-contact").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("#q-email").focus(); } });
   $("#q-addhotel").addEventListener("click", function () { $("#q-hotel-f").hidden = false; this.hidden = true; $("#q-hotel").focus(); });
   // what the visitor typed is kept in this browser for a week, so closing the window loses nothing
   var DRAFT = "pt_qdraft";
   function qSave() {
     try {
-      localStorage.setItem(DRAFT, JSON.stringify({ t: Date.now(), name: $("#q-name").value, contact: $("#q-contact").value, hotel: $("#q-hotel").value,
+      localStorage.setItem(DRAFT, JSON.stringify({ t: Date.now(), name: $("#q-name").value, contact: $("#q-contact").value, email: $("#q-email").value, hotel: $("#q-hotel").value,
         adults: $("#q-adults").value, children: $("#q-children").value }));
     } catch (x) {}
   }
@@ -3098,7 +3196,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
     try {
       var d = JSON.parse(localStorage.getItem(DRAFT) || "null");
       if (!d || Date.now() - d.t > 7 * 864e5) return;
-      ["name", "contact", "hotel", "adults", "children"].forEach(function (k) { var el = $("#q-" + k); if (d[k] && !el.value) el.value = d[k]; });
+      ["name", "contact", "email", "hotel", "adults", "children"].forEach(function (k) { var el = $("#q-" + k); if (d[k] && !el.value) el.value = d[k]; });
       if ($("#q-hotel").value) { $("#q-hotel-f").hidden = false; $("#q-addhotel").hidden = true; }
     } catch (x) {}
   }
@@ -3345,7 +3443,6 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
     }
   });
-  $("#q-name").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("#q-contact").focus(); } });
   function confetti() {
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     function fire() { try { window.confetti({ particleCount: 90, spread: 70, origin: { y: 0.7 }, colors: ["#b28842", "#f3d496", "#4c9a62", "#fdf9f1"], zIndex: 200 }); } catch (e) {} }
@@ -3360,6 +3457,9 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
     n.classList.toggle("bad", !n.value.trim()); c.classList.toggle("bad", !c.value.trim()); $("#q-date-b").classList.toggle("bad", !dOk);
     if (!dOk) { qMsg.className = "form-msg err"; qMsg.textContent = tx("cal.late"); qCal.sync(); qCal.open(); qCart(); return; }   // e.g. the window stayed open past 17:00
     if (!n.value.trim() || !c.value.trim()) { qMsg.className = "form-msg err"; qMsg.textContent = tx("form.check"); (!n.value.trim() ? n : c).focus(); return; }
+    var em = $("#q-email"), mail = MAIL_ON ? em.value.trim() : "";
+    if (mail && !mailOk(mail)) { em.classList.add("bad"); qMsg.className = "form-msg err"; qMsg.textContent = tx("q.email.bad"); em.focus(); return; }
+    if (MAIL_ON && !mail && mailOk(c.value.trim())) mail = c.value.trim();   // an e-mail typed as the contact counts too
     var tour = (qForm.querySelector('input[name="q-tour"]:checked') || {}).value || "other";
     var pv = PRIVATE[tour], priv = !!pv && qForm.querySelector('input[name="q-fmt"][value="private"]').checked;
     if (priv && pv.min && qGuests() < pv.min) { qMsg.className = "form-msg err"; qMsg.textContent = tx("pv.min"); $("#q-adults").focus(); return; }
@@ -3369,6 +3469,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
     var body = ["form-name=contact", "bot-field=", "order=" + encodeURIComponent(oid), "total=" + encodeURIComponent(cr ? cartText(cr) : ""), "format=" + encodeURIComponent(pv ? (priv ? pv.en : "Shared group") : ""), "name=" + encodeURIComponent(n.value.trim()), "contact=" + encodeURIComponent(c.value.trim()),
       "date=" + encodeURIComponent(dt.value), "adults=" + encodeURIComponent($("#q-adults").value), "children=" + encodeURIComponent($("#q-children").value),
       "hotel=" + encodeURIComponent($("#q-hotel").value.trim()),
+      "guests=" + encodeURIComponent(qGuests() + (/\+/.test($("#q-adults").value + $("#q-children").value) ? "+" : "")), "email=" + encodeURIComponent(mail), "lang=" + lang,
       "tour=" + encodeURIComponent(TOUR_EN[tour] || tour), "source=" + encodeURIComponent("Quick booking popup, site language: " + LANG_EN[lang])].join("&");
     var btns = $$("button[type=submit]", qForm); btns.forEach(function (b) { b.disabled = true; });
     qMsg.className = "form-msg"; qMsg.textContent = "…";
@@ -3376,7 +3477,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       .then(function (r) {
         if (!r.ok) throw new Error(r.status);
         track("generate_lead", { tour: tour, form: "quick", currency: "VND", value: PRICE[tour] || 0 });
-        if (cr) confDraw($("#q-conf"), { id: oid, title: oTitle, date: oDate, r: cr, l: lang, t: tx });
+        if (cr) confDraw($("#q-conf"), { id: oid, title: oTitle, date: oDate, r: cr, l: lang, t: tx, mail: mail });
         sentOnce = true; qForget(); qForm.reset(); qForm.querySelector('input[value="' + tour + '"]').checked = true; syncFmt(); qCal.sync(true); qCart();
         $("#q-step1").hidden = true; $("#q-done").hidden = false; confetti();
         try { $("#quick .modal-card").scrollTop = 0; } catch (x) {}   // the confirmation starts at the top
@@ -3384,7 +3485,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       .catch(function () { qMsg.className = "form-msg err"; qMsg.textContent = tx("form.err"); })
       .then(function () { btns.forEach(function (b) { b.disabled = false; }); });
   });
-  [$("#q-name"), $("#q-contact")].forEach(function (i) { i.addEventListener("input", function () { i.classList.remove("bad"); }); });
+  [$("#q-name"), $("#q-contact"), $("#q-email")].forEach(function (i) { i.addEventListener("input", function () { i.classList.remove("bad"); }); });
 
 
   // ---- parallax: images drift slower than the page; hero text eases away; card tilt on desktop ----
