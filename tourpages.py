@@ -136,7 +136,7 @@ PAGE_CSS = '''
 
 # tours that can also be booked privately (mirrors PRIVATE in the main page script)
 PRIVATE = {
-    'sea': dict(label='pv.sea', note='pv.sea.note', offer='pv.sea.offer', min=0, boat=7000000, en='VIP BOAT (from 7,000,000 VND per boat)'),
+    'sea': dict(label='pv.sea', note='pv.sea.note', offer='pv.sea.offer', min=0, boat=7000000, extra=200000, en='VIP BOAT (7,000,000 VND per boat + 200,000 VND ticket for each guest after the first)'),
     'x5': dict(label='pv.x5', note='pv.x5.note', offer='pv.x5.offer', min=4, per=1250000, en='VIP GROUP (4+ people, 1,250,000 VND per person)'),
 }
 
@@ -154,7 +154,7 @@ def private_parts(tid, d):
              '<label><input type="radio" name="t-fmt" value="private"><span>%s</span></label></div>'
              '<p class="q-format-note" id="t-pv-note" hidden>%s</p></div>'
              % (e(d['pv.label']), e(d['pv.group']), e(d[pv['label']]), e(d[pv['note']])))
-    return offer, field, json.dumps({k: pv.get(k) for k in ('en', 'min', 'per', 'boat')})
+    return offer, field, json.dumps({k: pv.get(k) for k in ('en', 'min', 'per', 'boat', 'extra')})
 
 
 def order_fields(d):
@@ -223,7 +223,7 @@ def page(tid, lang, d, data, ctx):
     lang_en = {'ru': 'Russian', 'en': 'English', 'fr': 'French', 'vi': 'Vietnamese'}[lang]
     pv_offer, pv_field, j_pv = private_parts(tid, d)
     pv = PRIVATE.get(tid)
-    tkeys = ['cart.h', 'cart.adults', 'cart.children', 'cart.group', 'cart.boat', 'cart.total', 'cart.from', 'q.cash', 'pv.min',
+    tkeys = ['cart.h', 'cart.adults', 'cart.children', 'cart.group', 'cart.boat', 'cart.extra', 'cart.total', 'cart.from', 'q.cash', 'pv.min',
              'cal.pick', 'cal.days', 'cal.cutoff', 'cal.prev', 'cal.next', 'cal.late',
              'conf.no', 'conf.got', 'conf.next', 'conf.s1', 'conf.s2', 'conf.s3', 'conf.keep', 'conf.tg', 'conf.mail', 'conf.copy', 'conf.copied', 'conf.contacts', 'conf.mst',
              'conf.mailsent', 'conf.shot', 'conf.img', 'q.email.bad']
@@ -332,7 +332,7 @@ def page(tid, lang, d, data, ctx):
   function draw() {
     var priv = isPriv(), short = priv && PV.min && people() < PV.min;
     if (PV) { var nt = $("t-pv-note"); nt.hidden = !priv; nt.textContent = priv ? tx("pv.note") + (short ? " " + tx("pv.min") : "") : ""; nt.classList.toggle("warn", !!short); }
-    var r = cartCalc({ adult: PR.adult, kid: PR.kid, adults: $("t-adults").value, children: $("t-children").value, per: priv && PV.per, min: PV && PV.min, boat: priv && PV.boat });
+    var r = cartCalc({ adult: PR.adult, kid: PR.kid, adults: $("t-adults").value, children: $("t-children").value, per: priv && PV.per, min: PV && PV.min, boat: priv && PV.boat, extra: priv && PV.extra });
     var dv = $("t-date").value, date = "";
     if (dv) { try { date = new Date(dv + "T00:00:00Z").toLocaleDateString({ ru: "ru-RU", en: "en-GB", fr: "fr-FR", vi: "vi-VN" }[L], { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }); } catch (x) { date = dv; } }
     cartDraw($("t-cart"), r, L, tx, TITLE, date); return r;

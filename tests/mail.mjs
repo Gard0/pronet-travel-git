@@ -12,8 +12,8 @@ for (const part of ['Тур: Залив Нячанга за один день', 
 ok(!m.text.includes('Миша') && !m.html.includes('<script'), 'nothing the visitor typed goes into the e-mail');
 m = mod.buildMail({ ...d, lang: 'fr', tour: 'Hon Mun, fishing village & Hon Tam mud baths, 960,000 VND adult / 670,000 VND child', total: 'VIP 4 x 1,250,000 = 5,000,000 | TOTAL 5,000,000 VND' });
 ok(/^Demande n° PT-1221-681 reçue/.test(m.subject) && m.text.replace(/\u00a0/g, ' ').includes('VIP 4 × 1 250 000 ₫ = 5 000 000 ₫'), 'French, VIP group');
-m = mod.buildMail({ ...d, lang: 'xx', total: 'VIP boat from 7,000,000 | TOTAL from 7,000,000 VND' });
-ok(m.subject.startsWith('Booking No.') && m.text.includes('Total: from 7,000,000'), 'unknown language falls back to English, private boat "from"');
+m = mod.buildMail({ ...d, lang: 'xx', total: 'VIP boat 7,000,000 + tickets 3 x 200,000 = 600,000 | TOTAL 7,600,000 VND' });
+ok(m.subject.startsWith('Booking No.') && m.text.replace(/\u00a0/g, ' ').includes('Total: 7,600,000') && m.text.includes('whole boat: 7,000,000') && m.text.replace(/\u00a0/g, ' ').includes('Tickets (from the 2nd guest) 3 × 200,000 ₫ = 600,000'), 'unknown language falls back to English; VIP boat with tickets');
 ok(mod.buildMail({ ...d, email: '', contact: 'me@mail.ru' }).to === 'me@mail.ru', 'an e-mail typed as the contact is used');
 for (const [k, v] of [['email', ''], ['email', 'not-an-email'], ['email', 'a@b.c'], ['email', 'x@y.com, z@w.com'], ['order', ''], ['order', 'PT-1-1']])
   ok(mod.buildMail({ ...d, [k]: v }) === null, 'nothing sent with ' + k + '="' + v + '"');

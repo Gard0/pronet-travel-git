@@ -19,7 +19,7 @@ const num = (s) => parseInt(String(s).replace(/,/g, ""), 10);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 // the "total" field is written by cartText() on the site, e.g.
-// "adults 2 x 900,000 = 1,800,000 + children 1 x 630,000 = 630,000 | TOTAL 2,430,000 VND" or "VIP boat from 7,000,000 | TOTAL from 7,000,000 VND"
+// "adults 2 x 900,000 = 1,800,000 + children 1 x 630,000 = 630,000 | TOTAL 2,430,000 VND" or "VIP boat 7,000,000 + tickets 3 x 200,000 = 600,000 | TOTAL 7,600,000 VND"
 function sums(total, l, t) {
   const [parts, end] = String(total || "").split(" | TOTAL ");
   const m = /^(from )?([\d,]+) VND$/.exec(end || "");
@@ -27,13 +27,13 @@ function sums(total, l, t) {
   const rows = [];
   for (const p of parts.split(" + ")) {
     let x;
-    if ((x = /^(adults|children|VIP) (\d+) x ([\d,]+) = ([\d,]+)$/.exec(p))) {
-      rows.push(t("cart." + (x[1] === "VIP" ? "group" : x[1])) + " " + x[2] + " \u00d7 " + money(num(x[3]), l) + " = " + money(num(x[4]), l));
-    } else if ((x = /^VIP boat from ([\d,]+)$/.exec(p))) {
-      rows.push(t("cart.boat") + ": " + t("cart.from") + " " + money(num(x[1]), l));
+    if ((x = /^(adults|children|VIP|tickets) (\d+) x ([\d,]+) = ([\d,]+)$/.exec(p))) {
+      rows.push(t("cart." + ({ VIP: "group", tickets: "extra" }[x[1]] || x[1])) + " " + x[2] + " \u00d7 " + money(num(x[3]), l) + " = " + money(num(x[4]), l));
+    } else if ((x = /^VIP boat (?:from )?([\d,]+)$/.exec(p))) {
+      rows.push(t("cart.boat") + ": " + money(num(x[1]), l));
     }
   }
-  return { rows, total: t("cart.total") + ": " + (m[1] ? t("cart.from") + " " : "") + money(num(m[2]), l) };
+  return { rows, total: t("cart.total") + ": " + money(num(m[2]), l) };   // a plain sum, never "from"
 }
 
 // d: the submitted fields. Returns null when there is nothing to send.

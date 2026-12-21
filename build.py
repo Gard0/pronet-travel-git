@@ -157,7 +157,7 @@ CTX = {'BASE': BASE, 'logo': LOGO, 'srcset': srcset,
 TOUR_URLS = []
 # texts for the confirmation e-mail (netlify/functions/submission-created): taken from the page, so the e-mail says what the screen says
 MAIL_KEYS = ['conf.no', 'conf.got', 'conf.next', 'conf.s1', 'conf.s2', 'conf.s3', 'conf.contacts', 'conf.mst', 'cart.adults', 'cart.children', 'cart.group',
-             'cart.boat', 'cart.total', 'cart.from', 'mail.hi', 'mail.lead', 'mail.tour', 'mail.date', 'mail.reply', 'mail.why']
+             'cart.boat', 'cart.extra', 'cart.total', 'cart.from', 'mail.hi', 'mail.lead', 'mail.tour', 'mail.date', 'mail.reply', 'mail.why']
 _co = re.search(r'var CO = \{(.*?)\};', src, re.S).group(1)
 MAIL = {'langs': {l: dict({k: D[l][k] for k in MAIL_KEYS}, tours={tid: D[l][TDATA['TS'][tid]['title']] for tid in tourpages.SLUG}) for l in ['ru', 'en', 'fr', 'vi']},
         'tour_en': {k: v for k, v in TDATA['TOUR_EN'].items() if k != 'other'},
