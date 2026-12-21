@@ -226,7 +226,7 @@ def page(tid, lang, d, data, ctx):
     tkeys = ['cart.h', 'cart.adults', 'cart.children', 'cart.group', 'cart.boat', 'cart.extra', 'cart.total', 'cart.from', 'q.cash', 'pv.min',
              'cal.pick', 'cal.days', 'cal.cutoff', 'cal.prev', 'cal.next', 'cal.late',
              'conf.no', 'conf.got', 'conf.next', 'conf.s1', 'conf.s2', 'conf.s3', 'conf.keep', 'conf.tg', 'conf.mail', 'conf.copy', 'conf.copied', 'conf.contacts', 'conf.mst',
-             'conf.mailsent', 'conf.shot', 'conf.img', 'q.email.bad']
+             'conf.mailsent', 'conf.shot', 'conf.img', 'q.email.bad', 'det.close', 'det.prev', 'det.next']
     j_t = dict((k, d[k]) for k in tkeys)
     if pv: j_t['pv.note'] = d[pv['note']]
     j_t = json.dumps(j_t, ensure_ascii=False).replace('</', '<\\/')
@@ -326,6 +326,18 @@ def page(tid, lang, d, data, ctx):
   var TID = %(j_tid)s, PV = %(j_pv)s, PR = %(j_price)s, T = %(j_t)s, L = "%(lang)s", TITLE = %(j_title)s;   // private option (or null), prices, texts
   var tx = function (k) { return T[k] || ""; }, $ = function (i) { return document.getElementById(i); };
 %(cart)s
+  // photo gallery: counter, arrows on a computer, tap a photo to see it full screen
+  (function () {
+    var tr = document.querySelector(".tp-track"); if (!tr) return;
+    var n = tr.children.length, c = $("tp-count"), pr = $("tp-prev"), nx = $("tp-next");
+    function upd() { var i = Math.round(tr.scrollLeft / (tr.clientWidth || 1)); if (c) c.textContent = (i + 1) + " / " + n; if (pr) { pr.disabled = i <= 0; nx.disabled = i >= n - 1; } }
+    tr.addEventListener("scroll", upd, { passive: true }); upd();
+    if (pr) { pr.onclick = function () { tr.scrollBy({ left: -tr.clientWidth, behavior: "smooth" }); }; nx.onclick = function () { tr.scrollBy({ left: tr.clientWidth, behavior: "smooth" }); }; }
+    tr.addEventListener("click", function (e) {
+      var sl = e.target.closest && e.target.closest(".tp-track > *"); if (!sl) return;
+      photoView(trackImgs(tr), Array.prototype.indexOf.call(tr.children, sl), { close: tx("det.close"), prev: tx("det.prev"), next: tx("det.next") });
+    });
+  })();
   $("t-email-f").hidden = !MAIL_ON;
   function isPriv() { return !!PV && f.querySelector('input[name="t-fmt"][value="private"]').checked; }
   function people() { return (parseInt($("t-adults").value, 10) || 0) + (parseInt($("t-children").value, 10) || 0); }
@@ -382,7 +394,8 @@ def page(tid, lang, d, data, ctx):
 ''' % dict(lang=lang, head_title=html.escape(head_title), head_title_a=ea(head_title), desc=ea(desc), url=url, alts=alts, og=og, fonts=ctx['fonts'](lang), gtm=ctx['gtm'],
            ld=ldj, css=ctx['css'], pcss=PAGE_CSS, logo=ctx['logo'], nav_tours=e(d['nav.tours']), nav_about=e(d['nav.about']), nav_contact=e(d['nav.contact']),
            langlinks=langlinks, book=e(d['nav.book']), home=e(WORDS['home'][lang]), title_s=e(title), slides=slides,
-           hint=('<span class="tp-hint">%d %s</span>' % (len(t['img']), '📷') if len(t['img']) > 1 else ''), tag=e(d[t['tag']]), title=e(title), facts=facts, lead=e(lead),
+           hint=(('<button type="button" class="ts-nav prev" id="tp-prev" aria-label="%s">‹</button><button type="button" class="ts-nav next" id="tp-next" aria-label="%s">›</button>'
+            '<span class="tp-hint" id="tp-count">1 / %d</span>') % (ea(d['det.prev']), ea(d['det.next']), len(t['img'])) if len(t['img']) > 1 else ''), tag=e(d[t['tag']]), title=e(title), facts=facts, lead=e(lead),
            h_prog=e(d['det.prog']), prog=prog, approx=('<p class="ts-approx">%s</p>' % e(d['det.approx'])) if c['approx'] else '',
            h_incl=e(d['det.incl']), incl=incl, extra_box=('<div><h2>%s</h2><ul class="ts-list no">%s</ul></div>' % (e(d['det.extra']), extra)) if extra else '',
            h_note=e(d['det.note']), note=e(c['note']), m_title=e(d['m.title']), m_lead=e(d['m.lead']), f_name=e(d['form.name']), f_name_ph=ea(d['form.name.ph']),
