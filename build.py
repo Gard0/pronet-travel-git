@@ -172,6 +172,22 @@ for slug in TOUR_URLS:
     urls += ''.join('<url><loc>%s/%s/tours/%s/</loc><lastmod>%s</lastmod>%s</url>' % (BASE, l, slug, today, talts) for l in ['ru', 'en', 'fr', 'vi'])
 open(OUT + '/sitemap.xml', 'w', encoding='utf-8').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">%s</urlset>\n' % urls)
 open(OUT + '/robots.txt', 'w').write('User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n' % BASE)
+# error reporting (owner's request, 24 Dec 2026): a JavaScript error on any page goes to the Pronet error log
+# (https://pronet-booking-bot.netlify.app/api/log, source "web-travel"), which e-mails it to the owner. At most 5 per
+# page view; no personal data; errors of other sites' scripts ("Script error.") are dropped there.
+ERRLOG = ('<script>(function(){var n=0,U="https://pronet-booking-bot.netlify.app/api/log";function s(m,st,w){if(n++>=5)return;try{'
+          'var b=JSON.stringify({source:"web-travel",message:String(m||"").slice(0,500),stack:String(st||"").slice(0,3000),where:location.pathname+(w?" \u00b7 "+w:""),extra:{lang:document.documentElement.lang}});'
+          'if(!(navigator.sendBeacon&&navigator.sendBeacon(U,new Blob([b],{type:"text/plain"}))))fetch(U,{method:"POST",body:b,mode:"no-cors",keepalive:true})}catch(e){}}'
+          'addEventListener("error",function(e){if(e.target&&e.target!==window&&e.target.tagName)return;s(e.message,e.error&&e.error.stack,e.filename?e.filename.split("/").pop()+":"+e.lineno+":"+e.colno:"")});'
+          'addEventListener("unhandledrejection",function(e){var r=e.reason;s(r&&r.message||String(r),r&&r.stack,"promise")});window.pronetLogError=s})();</script>')
+for r, _, fs in os.walk(OUT):
+    for f in fs:
+        if f.endswith('.html'):
+            fp = os.path.join(r, f); h = open(fp, encoding='utf-8').read()
+            if 'pronetLogError' not in h:
+                at = re.search(r'<meta charset="[^"]*">', h) or re.search(r'<head[^>]*>', h)   # after the charset line (it must stay in the first 1024 bytes)
+                if at: h = h[:at.end()] + '\n' + ERRLOG + h[at.end():]
+                open(fp, 'w', encoding='utf-8').write(h)
 # drop files no page refers to (unused photos, JPEG originals already served as WebP)
 pages = ''.join(open(os.path.join(r, f), encoding='utf-8').read() for r, _, fs in os.walk(OUT) for f in fs if f.endswith('.html'))
 refs = set(re.findall(r'/img/([A-Za-z0-9_.-]+)', pages)) | {'hero.jpg'}
