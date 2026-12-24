@@ -21,7 +21,7 @@ const B = process.argv[2] || 'http://localhost:8772';
   ok(/total=VIP 4 x 1,250,000 = 5,000,000 \| TOTAL 5,000,000 VND/.test(sent(0)), 'quick sends total: ' + sent(0));
   // tour pages
   await p.goto(B + '/ru/tours/nha-trang-bay-boat-tour/', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(300);
-  await p.click('#t-pv-go'); await p.waitForTimeout(200);
+  await p.click('label:has(input[name="t-fmt"][value="private"]) span'); await p.waitForTimeout(200);
   ok(await total('#t-cart') === '7 200 000 ₫', 'page sea VIP boat, 2 guests = 7 000 000 + 1 ticket: ' + await total('#t-cart'));
   await p.selectOption('#t-adults', '4'); await p.selectOption('#t-children', '1');
   ok(await total('#t-cart') === '7 800 000 ₫', 'VIP boat, 5 guests = 7 000 000 + 4 × 200 000: ' + await total('#t-cart'));

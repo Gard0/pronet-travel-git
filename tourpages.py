@@ -126,10 +126,13 @@ PAGE_CSS = '''
   @media (max-width:900px){
     .tp-grid{grid-template-columns:1fr}
     .tp-box{position:static}
+    .tp-box>.ts-price,.tp-box>.btn{display:none}   /* on phones the price and the button live in the bottom bar */
+    .tp-box .tp-write{margin-top:0}
     .tp{padding:84px 0 96px}
     .tp-bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;align-items:center;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(0,0,0,.08)}
     .tp-bar .ts-price{flex:1}
     .tp-bar .btn{flex:none;min-height:48px;padding:12px 22px}
+    .tp-bar[hidden]{display:none}
   }
   @media (max-width:600px){.tp-gal{aspect-ratio:16/10;border-radius:16px;margin:0 -4px}.tp-lead{font-size:16px}}
 '''
@@ -147,8 +150,7 @@ def private_parts(tid, d):
     if not pv:
         return '', '', 'null'
     e = html.escape
-    offer = ('<div class="ts-private"><p>%s</p><a href="#book" class="btn btn-line" id="t-pv-go">%s</a></div>'
-             % (e(d[pv['offer']]), e(d['pv.cta'])))
+    offer = '<div class="ts-private"><p>%s</p></div>' % e(d[pv['offer']])   # information only: the VIP choice is in the form right below
     field = ('<div class="q-format"><span class="q-format-l">%s</span><div class="q-seg" role="radiogroup">'
              '<label><input type="radio" name="t-fmt" value="group" checked><span>%s</span></label>'
              '<label><input type="radio" name="t-fmt" value="private"><span>%s</span></label></div>'
@@ -226,7 +228,7 @@ def page(tid, lang, d, data, ctx):
     tkeys = ['cart.h', 'cart.adults', 'cart.children', 'cart.group', 'cart.boat', 'cart.extra', 'cart.total', 'cart.from', 'q.cash', 'pv.min',
              'cal.pick', 'cal.days', 'cal.cutoff', 'cal.prev', 'cal.next', 'cal.late',
              'conf.no', 'conf.got', 'conf.next', 'conf.s1', 'conf.s2', 'conf.s3', 'conf.keep', 'conf.tg', 'conf.mail', 'conf.copy', 'conf.copied', 'conf.contacts', 'conf.mst',
-             'conf.mailsent', 'conf.shot', 'conf.img', 'q.email.bad', 'det.close', 'det.prev', 'det.next']
+             'conf.mailsent', 'conf.shot', 'conf.img', 'q.email.bad', 'det.close', 'det.prev', 'det.next', 'm.submit']
     j_t = dict((k, d[k]) for k in tkeys)
     if pv: j_t['pv.note'] = d[pv['note']]
     j_t = json.dumps(j_t, ensure_ascii=False).replace('</', '<\\/')
@@ -316,7 +318,7 @@ def page(tid, lang, d, data, ctx):
     <div class="tp-others">%(others)s</div>
   </div>
 </main>
-<div class="tp-bar"><div class="ts-price"><b>%(price)s</b><small>%(kid)s</small></div><a href="#book" class="btn btn-sand btn-shine">%(book)s</a></div>
+<div class="tp-bar" id="tp-bar"><div class="ts-price"><b id="tp-bar-p">%(price)s</b><small id="tp-bar-s">%(kid)s</small></div><a href="#book" class="btn btn-sand btn-shine" id="tp-bar-b">%(book)s</a></div>
 <footer><div class="wrap"><div class="copy">%(rights)s · <a href="/%(lang)s/">PRONET Travel</a></div></div></footer>
 <script>
 (function () {
@@ -347,17 +349,37 @@ def page(tid, lang, d, data, ctx):
     var r = cartCalc({ adult: PR.adult, kid: PR.kid, adults: $("t-adults").value, children: $("t-children").value, per: priv && PV.per, min: PV && PV.min, boat: priv && PV.boat, extra: priv && PV.extra });
     var dv = $("t-date").value, date = "";
     if (dv) { try { date = new Date(dv + "T00:00:00Z").toLocaleDateString({ ru: "ru-RU", en: "en-GB", fr: "fr-FR", vi: "vi-VN" }[L], { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }); } catch (x) { date = dv; } }
-    cartDraw($("t-cart"), r, L, tx, TITLE, date); return r;
+    cartDraw($("t-cart"), r, L, tx, TITLE, date); draw.last = r; if (draw.bar) draw.bar(); return r;
   }
   function tDays() { return SCHEDULE[TID] && !isPriv() ? SCHEDULE[TID] : null; }   // the wooden boat schedule does not apply to the private boat
   var tCal = calendar({ btn: $("t-date-b"), input: $("t-date"), panel: $("t-cal"), sched: $("t-sched"), lang: L, t: tx, days: tDays,
     onPick: function () { $("t-date-b").classList.remove("bad"); draw(); } });
   f.addEventListener("change", function (e) { tCal.sync(e.target.name === "t-fmt"); draw(); });   // a new format offers the nearest day again
-  if (PV) $("t-pv-go").addEventListener("click", function () {
-    f.querySelector('input[name="t-fmt"][value="private"]').checked = true;
-    if (PV.min && people() < PV.min) $("t-adults").value = String(PV.min);
-    tCal.sync(); draw();
-  });
+  // Bottom bar on phones. Away from the form: the price per person and "Book" (scrolls to the form).
+  // Form on screen: the total of what is chosen and "Send request", the same action as the form's own button.
+  // The form's own button on screen: the bar steps aside, so there are never two different buttons.
+  (function () {
+    var bar = $("tp-bar"), bp = $("tp-bar-p"), bs = $("tp-bar-s"), bb = $("tp-bar-b"), sb = f.querySelector('button[type="submit"]');
+    var p0 = bp.textContent, s0 = bs.textContent, b0 = bb.textContent, formIn = false, sbIn = false;
+    function upd() {
+      if (!bar) return;
+      bar.hidden = sbIn || !$("t-conf").hidden;
+      var r = formIn && draw.last;
+      bp.textContent = r ? cartMoney(r.total, L) : p0;
+      bs.textContent = r ? tx("cart.total") + (isPriv() ? " \u00b7 VIP" : "") : s0;
+      bb.textContent = r ? tx("m.submit") : b0;
+    }
+    bb.addEventListener("click", function (e) {
+      if (!formIn) return;   // away from the form the link just scrolls to it
+      e.preventDefault();
+      if (f.requestSubmit) f.requestSubmit(sb); else sb.click();
+    });
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.target === f) formIn = x.isIntersecting; else sbIn = x.isIntersecting; }); upd(); }, { rootMargin: "0px 0px -80px 0px" }).observe(f);
+      new IntersectionObserver(function (es) { sbIn = es[0].isIntersecting; upd(); }, { rootMargin: "0px 0px -70px 0px" }).observe(sb);
+    }
+    draw.bar = upd;
+  })();
   tCal.sync(); draw();   // the nearest day that fits is filled in
   cartRate(draw);        // the dollar rate, in the background
   f.addEventListener("submit", function (e) {
@@ -376,7 +398,7 @@ def page(tid, lang, d, data, ctx):
       "date=" + encodeURIComponent(dt.value), "adults=" + encodeURIComponent($("t-adults").value), "children=" + encodeURIComponent($("t-children").value),
       "total=" + encodeURIComponent(cartText(r)), "guests=" + encodeURIComponent(people() + (/\\+/.test($("t-adults").value + $("t-children").value) ? "+" : "")), "email=" + encodeURIComponent(mail), "lang=%(lang)s", "format=" + encodeURIComponent(PV ? (priv ? PV.en : "Shared group") : ""),
       "tour=" + encodeURIComponent(%(j_tour)s), "source=" + encodeURIComponent("Tour page, site language: %(lang_en)s")].join("&");
-    var btn = f.querySelector("button"); btn.disabled = true; msg.className = "form-msg"; msg.textContent = "…";
+    var btn = f.querySelector('button[type="submit"]'); btn.disabled = true;   // the send button (the first button in the form is the date) msg.className = "form-msg"; msg.textContent = "…";
     fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body })
       .then(function (res) { if (!res.ok) throw 0; msg.className = "form-msg ok"; msg.textContent = %(j_ok)s;
         var cf = $("t-conf"); confDraw(cf, { id: oid, title: TITLE, date: oDate, r: r, l: L, t: tx, mail: mail }); cf.hidden = false;

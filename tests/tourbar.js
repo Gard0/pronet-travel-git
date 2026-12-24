@@ -1,0 +1,36 @@
+// Tour page on a phone: the bottom bar follows the form, so there are never two different buttons.
+const { chromium, devices } = require('playwright');
+const B = process.argv[2] || 'http://localhost:8772';
+(async () => {
+  const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {}); let fail = 0;
+  const ok = (c, m) => { if (!c) { fail++; console.log('FAIL', m); } };
+  const ctx = await b.newContext({ ...devices['iPhone 13'] }), p = await ctx.newPage(), errs = [], posted = [];
+  p.on('pageerror', e => errs.push(e.message));
+  await p.clock.setFixedTime(new Date('2026-12-24T03:00:00Z'));
+  await p.route('**/*', r => { if (r.request().method() === 'POST') { posted.push(r.request().postData()); return r.fulfill({ status: 200, body: 'ok' }); } return r.request().url().startsWith(B) ? r.continue() : r.abort(); });
+  await p.goto(B + '/ru/tours/nha-trang-bay-boat-tour/', { waitUntil: 'load' }); await p.waitForTimeout(400);
+  const bar = async () => (await p.isVisible('#tp-bar')) ? [await p.textContent('#tp-bar-p'), await p.textContent('#tp-bar-s'), await p.textContent('#tp-bar-b')].join(' | ').replace(/\u00a0/g, ' ') : 'hidden';
+  ok(/^900 000 ₫ \| .* \| Забронировать$/.test(await bar()), 'top of page: price per person and Book: ' + await bar());
+  ok(!await p.$('#t-pv-go') && await p.isVisible('.ts-private'), 'VIP box is information only');
+  await p.evaluate(() => { const f = document.getElementById('book'); window.scrollTo(0, f.getBoundingClientRect().top + scrollY - 120); }); await p.waitForTimeout(500);
+  ok(await bar() === '1 800 000 ₫ | Итого | Отправить заявку', 'form on screen: total and Send: ' + await bar());
+  await p.click('label:has(input[name="t-fmt"][value="private"]) span'); await p.waitForTimeout(300);
+  ok(await bar() === '7 200 000 ₫ | Итого · VIP | Отправить заявку', 'VIP chosen: ' + await bar());
+  const note = await p.textContent('#t-pv-note');
+  ok(note.includes('7\u00a0000\u00a0000\u00a0₫') && note.includes('200\u00a0000\u00a0₫'), 'numbers in the VIP note do not break');
+  await p.click('#tp-bar-b'); await p.waitForTimeout(300);
+  ok(!posted.length && /Заполните|Проверьте|имя|контакт/i.test(await p.textContent('#t-msg')), 'bar button sends the form (empty name is caught): ' + await p.textContent('#t-msg'));
+  await p.locator('#book button[type=submit]').scrollIntoViewIfNeeded(); await p.waitForTimeout(500);
+  ok(await bar() === 'hidden', 'the form\'s own button on screen: bar steps aside');
+  ok(!await p.isVisible('.tp-box > .btn') && await p.isVisible('.tp-msgs'), 'below the form: only Telegram / Zalo, no third Book button');
+  await p.fill('#t-name', 'Анна'); await p.fill('#t-contact', '@anna');
+  await p.evaluate(() => window.scrollTo(0, document.getElementById('book').getBoundingClientRect().top + scrollY - 120)); await p.waitForTimeout(500);
+  await p.click('#tp-bar-b'); await p.waitForTimeout(900);
+  const q = new URLSearchParams(posted[0] || '');
+  ok(/TOTAL 7,200,000 VND/.test(q.get('total') || ''), 'sent from the bar: ' + q.get('total'));
+  ok(await p.isVisible('#t-conf') && await bar() === 'hidden', 'after sending: confirmation, no bar');
+  ok(!await p.isDisabled('#t-date-b'), 'date button not left locked');
+  ok(!errs.length, 'errors: ' + errs.join(' | '));
+  console.log(fail ? `${fail} tour bar checks failed` : 'all tour bar checks passed');
+  await b.close(); process.exit(fail ? 1 : 0);
+})();

@@ -66,8 +66,8 @@ const B = process.argv[2] || 'http://localhost:8772';
   await p.goto(B + '/en/tours/nha-trang-bay-boat-tour/', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(300);
   ok(await val(p, '#t-date') === '2026-12-21', 'sea group on Saturday -> Mon 21: ' + await val(p, '#t-date'));
   ok(/Monday, Wednesday, Saturday/.test(await p.textContent('#t-sched')), 'EN boat days: ' + await p.textContent('#t-sched'));
-  await p.click('#t-pv-go'); await p.waitForTimeout(150);
-  ok(await val(p, '#t-date') === '2026-12-21', 'private boat keeps Mon 21 (still fine)');
+  await p.click('label:has(input[name="t-fmt"][value="private"]) span'); await p.waitForTimeout(150);
+  ok(await val(p, '#t-date') === '2026-12-20', 'VIP chosen in the form -> the nearest VIP day, Sun 20: ' + await val(p, '#t-date'));
   ok(!p.errs.length, 'errors: ' + p.errs.join(' | ')); await p.close();
 
   console.log(fail ? `${fail} calendar checks failed` : 'all calendar checks passed');

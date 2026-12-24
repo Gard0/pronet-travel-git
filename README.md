@@ -40,6 +40,7 @@ Start a local server on the build (`python3 -m http.server 8772 --directory buil
 - `node tests/booking.js` — booking window on a phone and a computer: featured and other tours, the nearest day after a format change, the bottom bar, the saved draft, the question before closing an unsent booking
 - `node tests/rate.mjs` — the `/api/rate` function (dollar rate for "≈ $"), with stubbed sources: normal answer, mirror, nonsense rate, offline
 - `node tests/confirm.js` — confirmation after a booking: number shown and sent, the text to keep (order, next steps, contacts, company details), tour pages too
+- `node tests/tourbar.js` — tour page on a phone: the bottom bar shows the price, then the total and "Send request" by the form, and steps aside next to the form's own button
 - `node tests/gallery.js` — photos: full-screen viewer (tour window and tour pages), counter and arrows on tour pages; a tap made while the page is still loading is replayed
 - `node tests/mail.mjs` — the confirmation e-mail: contents in each language, nothing the visitor typed passed on, when nothing is sent
 - `node tests/mailform.js` — e-mail field and "save as image"; run it on a normal build and on one made with `MAIL_USER=x MAIL_PASS=y python3 build.py`
