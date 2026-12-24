@@ -139,7 +139,7 @@ PAGE_CSS = '''
 
 # tours that can also be booked privately (mirrors PRIVATE in the main page script)
 PRIVATE = {
-    'sea': dict(label='pv.sea', note='pv.sea.note', offer='pv.sea.offer', min=0, boat=7000000, extra=200000, en='VIP BOAT (7,000,000 VND per boat + 200,000 VND ticket for each guest after the first)'),
+    'sea': dict(label='pv.sea', note='pv.sea.note', offer='pv.sea.offer', min=0, boat=7000000, extra=200000, en='VIP BOAT (7,000,000 VND per boat + 200,000 VND ticket for each adult after the first, children free)'),
     'x5': dict(label='pv.x5', note='pv.x5.note', offer='pv.x5.offer', min=4, per=1250000, en='VIP GROUP (4+ people, 1,250,000 VND per person)'),
 }
 
