@@ -343,6 +343,15 @@ w.__ptReplay=function(){w.__ptReady=1;clearTimeout(t);d.documentElement.classLis
     .js .reveal{transform:none;transition:opacity .45s ease}
   }
   @media (max-width:360px){.hdr-cta{padding:8px 12px;font-size:13px}}
+  /* the header never pushes the menu button off the screen: the right side keeps its size, the logo gives way.
+     iPhone draws the text a little wider than other phones, so the "PRONET" word next to the round logo (which already says PRONET TRAVEL) goes below 480px */
+  @media (max-width:900px){
+    header.top .bar{min-width:0}
+    header.top .bar>.logo{flex:0 1 auto;min-width:0;overflow:hidden}
+    header.top .right{flex:none}
+  }
+  @media (max-width:480px){.logo span{display:none}}
+  @media (max-width:360px){header.top .bar{gap:8px}header.top .right{gap:4px}}
   /* --- Safari / iOS polish --- */
   html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   body{-webkit-tap-highlight-color:transparent}
