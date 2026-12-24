@@ -17,7 +17,15 @@
 <script>(function(d){var c=" js",u=navigator.userAgent,ios=/iP(hone|ad|od)/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);
 try{var rm=matchMedia("(prefers-reduced-motion: reduce)").matches;if(!ios&&!rm)c+=" depth-on";if(matchMedia("(hover: hover) and (pointer: fine)").matches)c+=" mouse";}catch(e){}
 if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
+<script>/* A tap on "Details" / "Book" before the page script has loaded (slow first visit) used to follow the plain link.
+   It is held instead, a loading bar shows, and the page script replays it as soon as it is ready (__ptReplay). */
+(function(w,d){var q=null,t=0;d.addEventListener("click",function(e){if(w.__ptReady||e.ctrlKey||e.metaKey||e.shiftKey)return;var a=e.target.closest&&e.target.closest("[data-det],[data-tour],[data-quick]");if(!a)return;e.preventDefault();q=a;d.documentElement.classList.add("pt-wait");clearTimeout(t);
+t=setTimeout(function(){var h=a.getAttribute("href");if(!w.__ptReady&&h&&h.charAt(0)!=="#")location.href=a.href;},8000);},true);
+w.__ptReplay=function(){w.__ptReady=1;clearTimeout(t);d.documentElement.classList.remove("pt-wait");if(q){var a=q;q=null;a.click();}};})(window,document);</script>
 <style>
+  .pt-wait body::before{content:"";position:fixed;top:0;left:0;right:0;height:3px;z-index:9999;background:linear-gradient(90deg,transparent,#b28842,transparent) 0 0/40% 100% no-repeat;animation:ptw 1s linear infinite}
+  .pt-wait,.pt-wait *{cursor:progress}
+  @keyframes ptw{from{background-position:-40% 0}to{background-position:140% 0}}
   @font-face{font-family:"Manrope";font-style:normal;font-display:swap;font-weight:200 800;src:url(/fonts/manrope-cyrillic.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
   @font-face{font-family:"Manrope";font-style:normal;font-display:swap;font-weight:200 800;src:url(/fonts/manrope-vietnamese.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
   @font-face{font-family:"Manrope";font-style:normal;font-display:swap;font-weight:200 800;src:url(/fonts/manrope-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
@@ -598,6 +606,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
   .q-field span{display:block;font-weight:700;font-size:13px;margin-bottom:5px}
   .q-field input{display:block;width:100%;min-height:50px;border:1.5px solid #d8d0c2;background:#fff;border-radius:12px;padding:12px 14px;font-size:16px;line-height:24px;color:var(--navy);-webkit-appearance:none;appearance:none}
   .q-field input:focus{outline:none;border-color:var(--sand);box-shadow:0 0 0 3px rgba(201,166,107,.25)}
+  .q-field small.q-hint{display:block;margin-top:6px;font-size:13px;line-height:1.45;color:var(--muted)}
   .q-field input.bad{border-color:#c0563f}
   .q-dateb{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:50px;border:1.5px solid #d8d0c2;background:#fff;border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;line-height:24px;color:var(--navy);text-align:left;cursor:pointer}
   .q-dateb:focus-visible,.q-dateb[aria-expanded="true"]{outline:none;border-color:var(--sand);box-shadow:0 0 0 3px rgba(201,166,107,.25)}
@@ -703,6 +712,33 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
     .q-bar .btn{flex:1 1 auto;max-width:230px;min-height:50px}
     #quick .modal-card{max-width:600px}
   }
+  .conf{text-align:left;margin:4px 0 14px}
+  .conf-no{margin:0 0 12px;text-align:center;font-size:20px;font-weight:800;letter-spacing:.3px;color:var(--sand-dark)}
+  .conf .cart{margin:0 0 6px}
+  .conf-h{margin:16px 0 8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sand-dark)}
+  .pv-open,.pv-open body{overflow:hidden}
+  .pv-ov{position:fixed;inset:0;z-index:300;background:#0e0b08}
+  .pv-track{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior:contain}
+  .pv-track::-webkit-scrollbar{display:none}
+  .pv-track img{flex:0 0 100%;width:100%;height:100%;object-fit:contain;scroll-snap-align:center}
+  .pv-x,.pv-a{position:absolute;width:46px;height:46px;border:0;border-radius:50%;background:rgba(253,249,241,.16);color:#fff;font-size:28px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-appearance:none;appearance:none}
+  .pv-x{top:calc(14px + env(safe-area-inset-top));right:14px}
+  .pv-a{top:50%;transform:translateY(-50%)}.pv-prev{left:14px}.pv-next{right:14px}
+  .pv-a:disabled{opacity:.25;cursor:default}.pv-a[hidden],.pv-n[hidden]{display:none}
+  .pv-n{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);color:#fff;font-size:14px;font-weight:700;background:rgba(0,0,0,.45);border-radius:999px;padding:5px 12px;font-variant-numeric:tabular-nums}
+  @media (hover:none){.pv-a{display:none}}
+  .ts-track>*,.tp-track>*{cursor:zoom-in}
+  .conf-mail{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#e8f3ea;color:#2c6a3d;font-size:14.5px;line-height:1.45;text-align:left}
+  .conf-tip{margin:-2px 0 10px;color:var(--muted);font-size:14px;line-height:1.45;text-align:left}
+  .conf-steps{margin:0;padding-left:20px;color:var(--navy);font-size:15px;line-height:1.5}
+  .conf-steps li+li{margin-top:4px}
+  .conf-keep{display:flex;flex-wrap:wrap;gap:8px}
+  .conf-keep .btn{flex:1 1 140px;min-height:46px;padding:0 14px;font-size:15px}
+  .conf-cs .btn{flex-basis:100%;white-space:nowrap}
+  @media (max-width:560px){.conf-keep .btn{flex-basis:100%}}
+  @media (min-width:900px){.conf-cs .btn{flex-basis:200px}}
+  .conf-co{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.5;color:var(--muted)}
+  .conf-co b{color:var(--navy);font-weight:700}
   .q-done{text-align:center;padding:10px 0 4px}
   .q-done svg{width:72px;height:72px;margin:0 auto 12px;display:block}
   .q-done circle{stroke:#4c9a62;stroke-width:3;fill:none;stroke-dasharray:166;stroke-dashoffset:166;animation:draw .6s ease forwards}
@@ -1239,7 +1275,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       <form class="lead-form" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" id="lead-form">
         <input type="hidden" name="form-name" value="contact">
         <!-- fields sent by the quick booking window and the tour pages: Netlify drops any field not declared here ("message" is the textarea below) -->
-        <input type="hidden" name="adults"><input type="hidden" name="children"><input type="hidden" name="hotel"><input type="hidden" name="format"><input type="hidden" name="total">
+        <input type="hidden" name="adults"><input type="hidden" name="children"><input type="hidden" name="hotel"><input type="hidden" name="format"><input type="hidden" name="total"><input type="hidden" name="order"><input type="hidden" name="email"><input type="hidden" name="lang">
         <p class="hp" aria-hidden="true"><label>Don’t fill this out: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
 
         <div class="field">
@@ -1456,6 +1492,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
         <div class="q-step" id="q-s-contact"><span class="q-num">4</span><span data-i18n="q.s.contact">Как с вами связаться</span></div>
         <label class="q-field"><span data-i18n="form.name">Имя</span><input id="q-name" type="text" autocomplete="name" enterkeyhint="next" data-i18n-ph="form.name.ph" placeholder="Как к вам обращаться"></label>
         <label class="q-field"><span data-i18n="form.contact">Телефон или Telegram / Zalo</span><input id="q-contact" type="text" autocomplete="tel" enterkeyhint="send" data-i18n-ph="form.contact.ph" placeholder="+84 … или @username"></label>
+        <label class="q-field" id="q-email-f" hidden><span data-i18n="q.email">E-mail для подтверждения (необязательно)</span><input id="q-email" type="email" autocomplete="email" inputmode="email" enterkeyhint="send" placeholder="name@mail.com"><small class="q-hint" data-i18n="q.email.hint">Пришлём номер заявки, детали тура и наши контакты, чтобы всё было под рукой. Без рекламы и рассылок. Можно не заполнять: после отправки заявку можно сохранить скриншотом или в Telegram.</small></label>
         </div>
         <aside class="q-side">
         <div class="cart" id="q-cart" aria-live="polite"></div>
@@ -1475,11 +1512,9 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
     <div class="q-done" id="q-done" hidden>
       <svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="25"/><path d="M14 27l8 8 16-17"/></svg>
       <h3 data-i18n="m.ok.title">Заявка отправлена!</h3>
-      <p data-i18n="m.ok.text">Мы скоро свяжемся с вами. Если удобнее, напишите нам сразу:</p>
+      <div class="conf" id="q-conf"></div>
       <div class="btns">
-        <a class="btn btn-dark" href="https://t.me/Boat_nhatrang" target="_blank" rel="noopener">Telegram</a>
-        <a class="btn btn-sand" href="https://zalo.me/84389935306" target="_blank" rel="noopener">Zalo</a>
-        <button type="button" class="btn btn-ghost" data-close data-i18n="m.close">Закрыть</button>
+        <button type="button" class="btn btn-sand" data-close data-i18n="m.close">Закрыть</button>
       </div>
     </div>
   </div>
@@ -1566,7 +1601,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "pv.group": "Сборная группа",
       "pv.sea": "VIP",
       "pv.x5": "VIP",
-      "pv.sea.note": "VIP: лодка только для вашей компании. От 7 000 000 ₫ за всю лодку, точную цену подтвердим в мессенджере.",
+      "pv.sea.note": "VIP: лодка только для вашей компании. 7 000 000 ₫ за лодку и 200 000 ₫ за билет каждого гостя после первого.",
       "pv.x5.note": "VIP: только ваша компания, от 4 человек: 1 250 000 ₫ с человека.",
       "pv.min": "Для VIP нужно от 4 человек.",
       "pv.sea.offer": "Есть VIP-вариант: лодка только для вашей компании, от 7 000 000 ₫ за всю лодку.",
@@ -1577,6 +1612,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "cart.children": "Дети",
       "cart.group": "VIP",
       "cart.boat": "VIP, вся лодка",
+      "cart.extra": "Билеты (со 2-го гостя)",
       "cart.total": "Итого",
       "cart.from": "от",
       "cal.pick": "Выберите дату",
@@ -1599,6 +1635,31 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "q.stay.t": "Заявка ещё не отправлена. Отправить её сейчас?",
       "q.stay.send": "Отправить",
       "q.stay.close": "Закрыть без отправки",
+      "conf.no": "Заявка №",
+      "conf.got": "принята",
+      "conf.next": "Что дальше",
+      "conf.s1": "Мы подтвердим бронь в Telegram или Zalo в рабочее время.",
+      "conf.s2": "Накануне сообщим время и место встречи.",
+      "conf.s3": "Оплата наличными в день тура, предоплаты нет.",
+      "conf.keep": "Сохраните подтверждение",
+      "conf.tg": "В Telegram",
+      "conf.mail": "На почту",
+      "conf.copy": "Скопировать",
+      "conf.copied": "Скопировано",
+      "conf.contacts": "Наши контакты",
+      "conf.mst": "MST (ИНН)",
+      "q.email": "E-mail для подтверждения (необязательно)",
+      "q.email.bad": "Проверьте e-mail: похоже, в нём опечатка.",
+      "q.email.hint": "Пришлём номер заявки, детали тура и наши контакты, чтобы всё было под рукой. Без рекламы и рассылок. Можно не заполнять: после отправки заявку можно сохранить скриншотом или в Telegram.",
+      "conf.mailsent": "Подтверждение придёт на {m} в течение нескольких минут. Если письма нет, загляните в папку «Спам».",
+      "conf.shot": "Сделайте скриншот этого экрана или сохраните подтверждение одной из кнопок ниже.",
+      "conf.img": "Сохранить картинкой",
+      "mail.hi": "Здравствуйте!",
+      "mail.lead": "Спасибо за заявку. Сохраните это письмо: в нём номер заявки и всё, что вы выбрали.",
+      "mail.tour": "Тур",
+      "mail.date": "Дата",
+      "mail.reply": "Чтобы что-то изменить, ответьте на это письмо или напишите нам в Telegram или Zalo.",
+      "mail.why": "Письмо отправлено автоматически: на сайте travel.pronetservicesvn.com оставили заявку с этим адресом. Если это были не вы, просто удалите его.",
       "det.copied": "Ссылка скопирована",
       "det.more": "Подробнее", "det.prog": "Программа", "det.incl": "Входит в стоимость", "det.extra": "Оплачивается отдельно", "det.note": "Важно знать", "det.approx": "Время примерное.",
       "x1.tag": "Делюкс",
@@ -1815,7 +1876,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "pv.group": "Shared group",
       "pv.sea": "VIP",
       "pv.x5": "VIP",
-      "pv.sea.note": "VIP: the boat is just for your group. From 7,000,000 ₫ for the whole boat; we confirm the exact price in the messenger.",
+      "pv.sea.note": "VIP: the boat is just for your group. 7,000,000 ₫ for the boat plus a 200,000 ₫ ticket for each guest after the first.",
       "pv.x5.note": "VIP: just your group, 4 people or more: 1,250,000 ₫ per person.",
       "pv.min": "VIP needs at least 4 people.",
       "pv.sea.offer": "VIP option: the boat just for your group, from 7,000,000 ₫ for the whole boat.",
@@ -1826,6 +1887,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "cart.children": "Children",
       "cart.group": "VIP",
       "cart.boat": "VIP, whole boat",
+      "cart.extra": "Tickets (from the 2nd guest)",
       "cart.total": "Total",
       "cart.from": "from",
       "cal.pick": "Choose a date",
@@ -1848,6 +1910,31 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "q.stay.t": "Your booking hasn’t been sent yet. Send it now?",
       "q.stay.send": "Send",
       "q.stay.close": "Close without sending",
+      "conf.no": "Booking No.",
+      "conf.got": "received",
+      "conf.next": "What happens next",
+      "conf.s1": "We confirm your booking on Telegram or Zalo during office hours.",
+      "conf.s2": "The day before, we send you the meeting time and place.",
+      "conf.s3": "Pay in cash on the day of the tour, no prepayment.",
+      "conf.keep": "Keep this confirmation",
+      "conf.tg": "To Telegram",
+      "conf.mail": "By email",
+      "conf.copy": "Copy",
+      "conf.copied": "Copied",
+      "conf.contacts": "Our contacts",
+      "conf.mst": "Tax ID (MST)",
+      "q.email": "Email for the confirmation (optional)",
+      "q.email.bad": "Please check the email address, it looks like a typo.",
+      "q.email.hint": "We’ll send your booking number, tour details and our contacts, so everything is at hand. No ads or newsletters. You can leave it empty: after sending, you can save the booking as a screenshot or in Telegram.",
+      "conf.mailsent": "A confirmation is on its way to {m} and will arrive within a few minutes. If you don’t see it, check your spam folder.",
+      "conf.shot": "Take a screenshot of this screen or save the confirmation with one of the buttons below.",
+      "conf.img": "Save as image",
+      "mail.hi": "Hello!",
+      "mail.lead": "Thank you for your booking request. Please keep this email: it has your booking number and everything you chose.",
+      "mail.tour": "Tour",
+      "mail.date": "Date",
+      "mail.reply": "To change anything, reply to this email or message us on Telegram or Zalo.",
+      "mail.why": "This email was sent automatically because a booking request with this address was made on travel.pronetservicesvn.com. If it wasn’t you, simply delete it.",
       "det.copied": "Link copied",
       "det.more": "Details", "det.prog": "Programme", "det.incl": "Included", "det.extra": "Not included", "det.note": "Good to know", "det.approx": "Times are approximate.",
       "x1.tag": "Deluxe",
@@ -2092,7 +2179,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "pv.group": "Groupe partagé",
       "pv.sea": "VIP",
       "pv.x5": "VIP",
-      "pv.sea.note": "VIP : le bateau rien que pour votre groupe. À partir de 7 000 000 ₫ pour tout le bateau ; nous confirmons le prix exact par messagerie.",
+      "pv.sea.note": "VIP : le bateau rien que pour votre groupe. 7 000 000 ₫ pour le bateau, plus un billet de 200 000 ₫ par passager à partir du 2e.",
       "pv.x5.note": "VIP : uniquement votre groupe, à partir de 4 personnes : 1 250 000 ₫ par personne.",
       "pv.min": "La formule VIP compte au moins 4 personnes.",
       "pv.sea.offer": "Formule VIP : le bateau rien que pour votre groupe, à partir de 7 000 000 ₫ pour tout le bateau.",
@@ -2103,6 +2190,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "cart.children": "Enfants",
       "cart.group": "VIP",
       "cart.boat": "VIP, tout le bateau",
+      "cart.extra": "Billets (à partir du 2e passager)",
       "cart.total": "Total",
       "cart.from": "à partir de",
       "cal.pick": "Choisissez une date",
@@ -2125,6 +2213,31 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "q.stay.t": "Votre demande n’est pas encore envoyée. L’envoyer maintenant ?",
       "q.stay.send": "Envoyer",
       "q.stay.close": "Fermer sans envoyer",
+      "conf.no": "Demande n°",
+      "conf.got": "reçue",
+      "conf.next": "La suite",
+      "conf.s1": "Nous confirmons votre réservation sur Telegram ou Zalo aux heures de bureau.",
+      "conf.s2": "La veille, nous vous indiquons l’heure et le lieu de rendez-vous.",
+      "conf.s3": "Paiement en espèces le jour de l’excursion, sans acompte.",
+      "conf.keep": "Gardez cette confirmation",
+      "conf.tg": "Dans Telegram",
+      "conf.mail": "Par e-mail",
+      "conf.copy": "Copier",
+      "conf.copied": "Copié",
+      "conf.contacts": "Nos contacts",
+      "conf.mst": "N° fiscal (MST)",
+      "q.email": "E-mail pour la confirmation (facultatif)",
+      "q.email.bad": "Vérifiez l’adresse e-mail, elle semble contenir une faute de frappe.",
+      "q.email.hint": "Nous vous enverrons le numéro de demande, les détails de l’excursion et nos contacts, pour tout avoir sous la main. Ni publicité ni newsletter. Facultatif : après l’envoi, vous pourrez enregistrer la demande en capture d’écran ou dans Telegram.",
+      "conf.mailsent": "Une confirmation arrive sur {m} d’ici quelques minutes. Si vous ne la voyez pas, regardez dans les spams.",
+      "conf.shot": "Faites une capture d’écran ou enregistrez la confirmation avec l’un des boutons ci-dessous.",
+      "conf.img": "Enregistrer en image",
+      "mail.hi": "Bonjour,",
+      "mail.lead": "Merci pour votre demande de réservation. Gardez cet e-mail : il contient votre numéro de demande et tout ce que vous avez choisi.",
+      "mail.tour": "Excursion",
+      "mail.date": "Date",
+      "mail.reply": "Pour modifier quoi que ce soit, répondez à cet e-mail ou écrivez-nous sur Telegram ou Zalo.",
+      "mail.why": "Cet e-mail a été envoyé automatiquement suite à une demande de réservation faite avec cette adresse sur travel.pronetservicesvn.com. Si ce n’était pas vous, supprimez-le simplement.",
       "det.copied": "Lien copié",
       "det.more": "Détails", "det.prog": "Programme", "det.incl": "Inclus", "det.extra": "Non inclus", "det.note": "Bon à savoir", "det.approx": "Horaires indicatifs.",
       "x1.tag": "Deluxe",
@@ -2345,7 +2458,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "pv.group": "Ghép đoàn",
       "pv.sea": "VIP",
       "pv.x5": "VIP",
-      "pv.sea.note": "VIP: tàu chỉ dành cho nhóm của bạn. Từ 7.000.000 ₫ cho cả tàu, giá chính xác sẽ xác nhận qua tin nhắn.",
+      "pv.sea.note": "VIP: tàu chỉ dành cho nhóm của bạn. 7.000.000 ₫ cho cả tàu, cộng vé 200.000 ₫ cho mỗi khách từ người thứ 2.",
       "pv.x5.note": "VIP: chỉ nhóm của bạn, từ 4 người: 1.250.000 ₫ mỗi người.",
       "pv.min": "Gói VIP cần ít nhất 4 người.",
       "pv.sea.offer": "Gói VIP: thuê riêng tàu cho nhóm của bạn, từ 7.000.000 ₫ cho cả tàu.",
@@ -2356,6 +2469,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "cart.children": "Trẻ em",
       "cart.group": "VIP",
       "cart.boat": "VIP, cả tàu",
+      "cart.extra": "Vé (từ khách thứ 2)",
       "cart.total": "Tổng cộng",
       "cart.from": "từ",
       "cal.pick": "Chọn ngày",
@@ -2378,6 +2492,31 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       "q.stay.t": "Yêu cầu của bạn chưa được gửi. Gửi ngay?",
       "q.stay.send": "Gửi",
       "q.stay.close": "Đóng, không gửi",
+      "conf.no": "Yêu cầu số",
+      "conf.got": "đã được ghi nhận",
+      "conf.next": "Tiếp theo",
+      "conf.s1": "Chúng tôi xác nhận đặt chỗ qua Telegram hoặc Zalo trong giờ làm việc.",
+      "conf.s2": "Ngày hôm trước, chúng tôi báo giờ và điểm hẹn.",
+      "conf.s3": "Thanh toán tiền mặt trong ngày tour, không cần đặt cọc.",
+      "conf.keep": "Lưu xác nhận này",
+      "conf.tg": "Vào Telegram",
+      "conf.mail": "Qua email",
+      "conf.copy": "Sao chép",
+      "conf.copied": "Đã sao chép",
+      "conf.contacts": "Liên hệ",
+      "conf.mst": "MST",
+      "q.email": "Email để nhận xác nhận (không bắt buộc)",
+      "q.email.bad": "Vui lòng kiểm tra lại email, có vẻ bị gõ nhầm.",
+      "q.email.hint": "Chúng tôi sẽ gửi mã yêu cầu, thông tin tour và liên hệ của chúng tôi để bạn tiện theo dõi. Không quảng cáo, không gửi tin hàng loạt. Có thể bỏ trống: sau khi gửi, bạn có thể chụp màn hình hoặc lưu yêu cầu vào Telegram.",
+      "conf.mailsent": "Xác nhận sẽ được gửi đến {m} trong vài phút. Nếu không thấy, hãy kiểm tra thư mục Spam.",
+      "conf.shot": "Hãy chụp màn hình này hoặc lưu xác nhận bằng một trong các nút bên dưới.",
+      "conf.img": "Lưu thành ảnh",
+      "mail.hi": "Xin chào!",
+      "mail.lead": "Cảm ơn bạn đã gửi yêu cầu đặt tour. Hãy giữ lại email này: trong đó có mã yêu cầu và mọi thông tin bạn đã chọn.",
+      "mail.tour": "Tour",
+      "mail.date": "Ngày",
+      "mail.reply": "Nếu muốn thay đổi, hãy trả lời email này hoặc nhắn cho chúng tôi qua Telegram hoặc Zalo.",
+      "mail.why": "Email này được gửi tự động vì có yêu cầu đặt tour với địa chỉ này trên travel.pronetservicesvn.com. Nếu không phải bạn, vui lòng bỏ qua email này.",
       "det.copied": "Đã sao chép liên kết",
       "det.more": "Chi tiết", "det.prog": "Lịch trình", "det.incl": "Giá bao gồm", "det.extra": "Không bao gồm", "det.note": "Lưu ý", "det.approx": "Thời gian chỉ mang tính tham khảo.",
       "x1.tag": "Deluxe",
@@ -2805,14 +2944,14 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
   var KID = { honmun: 630000, x5: 670000, x6: 560000, x2: 760000, x1: 450000, x7: 710000, x3: 1350000, x4: 6700000 };   // child ticket; missing = same as adult
   // CART START: the order summary and the booking calendar. tourpages.py copies this block into every tour page, so keep it self-contained.
   function cartMoney(n, l) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, { en: ",", vi: "." }[l] || "\u00a0") + "\u00a0\u20ab"; }
-  // o: { adult, kid, adults, children, per (private group price per person) + min (people paid at least) | boat (private boat from) }
+  // o: { adult, kid, adults, children, per (private group price per person) + min (people paid at least) | boat (private boat) + extra (tickets for every guest after the first) }
   function cartCalc(o) {
     var a = parseInt(o.adults, 10) || 0, c = parseInt(o.children, 10) || 0, more = /\+/.test(String(o.adults) + o.children), rows = [];
-    if (o.boat) rows.push({ k: "boat", sum: o.boat });
+    if (o.boat) { rows.push({ k: "boat", sum: o.boat }); if (o.extra && a + c > 1) rows.push({ k: "extra", n: a + c - 1, price: o.extra, sum: (a + c - 1) * o.extra }); }
     else if (o.per) { var g = Math.max(a + c, o.min || 0); rows.push({ k: "group", n: g, price: o.per, sum: g * o.per }); }
     else { rows.push({ k: "adults", n: a, price: o.adult, sum: a * o.adult }); if (c) rows.push({ k: "children", n: c, price: o.kid || o.adult, sum: c * (o.kid || o.adult) }); }
     var total = 0; rows.forEach(function (r) { total += r.sum; });
-    return { rows: rows, total: total, from: !!o.boat || more };
+    return { rows: rows, total: total, from: more };
   }
   // dong to a dollar: a built-in value (mid-market, Dec 2026; 25,900-26,450 all year) until /api/rate answers.
   // cartRate(done) asks in the background, after the page is ready, and keeps the answer in the browser for 12 hours.
@@ -2833,7 +2972,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
   function cartUsd(n, l) { return l === "vi" || !n ? "" : "\u2248 $" + String(Math.round(n / USD_RATE)).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
   // draws the summary into box; t(key) gives the text in the page language. Each line on its own,
   // with spaces between the parts, so it reads well and copies as text without numbers running together
-  function cartDraw(box, r, l, t, title, date) {
+  function cartDraw(box, r, l, t, title, date, noPay) {
     var el = function (tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
     var sp = function (parent) { parent.appendChild(document.createTextNode(" ")); };
     box.textContent = "";
@@ -2845,21 +2984,21 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       left.appendChild(el("span", null, t("cart." + x.k)));
       if (x.n != null) { sp(left); left.appendChild(el("small", null, x.n + " \u00d7 " + cartMoney(x.price, l))); }
       row.appendChild(left); sp(row);
-      row.appendChild(el("span", "cart-sum", (r.from && x.k === "boat" ? t("cart.from") + " " : "") + cartMoney(x.sum, l))); box.appendChild(row);
+      row.appendChild(el("span", "cart-sum", cartMoney(x.sum, l))); box.appendChild(row);
     });
     var tot = el("div", "cart-total"), tv = el("span", "cart-tv"), usd = cartUsd(r.total, l);
     tot.appendChild(el("span", null, t("cart.total"))); sp(tot);
-    tv.appendChild(el("b", null, (r.from ? t("cart.from") + " " : "") + cartMoney(r.total, l)));
+    tv.appendChild(el("b", null, cartMoney(r.total, l)));
     if (usd) { sp(tv); tv.appendChild(el("small", null, usd)); }
     tot.appendChild(tv); box.appendChild(tot);
-    box.appendChild(el("p", "cart-pay", t("q.cash")));
+    if (!noPay) box.appendChild(el("p", "cart-pay", t("q.cash")));
   }
   // one line for the booking you receive, always in English
   function cartText(r) {
     var m = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }, parts = r.rows.map(function (x) {
-      return x.k === "boat" ? "VIP boat from " + m(x.sum) : (x.k === "group" ? "VIP " : x.k + " ") + x.n + " x " + m(x.price) + " = " + m(x.sum);
+      return x.k === "boat" ? "VIP boat " + m(x.sum) : ({ group: "VIP ", extra: "tickets " }[x.k] || x.k + " ") + x.n + " x " + m(x.price) + " = " + m(x.sum);
     });
-    return parts.join(" + ") + " | TOTAL " + (r.from ? "from " : "") + m(r.total) + " VND";
+    return parts.join(" + ") + " | TOTAL " + m(r.total) + " VND";   // the total is always a plain sum (no "from")
   }
   // ---- dates. Earliest: tomorrow until 17:00 Vietnam time (UTC+7, no daylight saving), after that the day after tomorrow.
   var SCHEDULE = { sea: [1, 3, 6] };   // shared group tours on set weekdays (0 = Sunday): the wooden boat runs Mon, Wed, Sat. Private boats go any day.
@@ -2921,6 +3060,129 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
     function sync(reset) { var days = o.days(); if (reset || !dayOk(o.input.value, days)) o.input.value = dayNext(days); label(); if (!o.panel.hidden) draw(); }
     return { open: open, close: close, sync: sync };
   }
+  // ---- confirmation after sending: order number, the order, what happens next, contacts and company details.
+  // The visitor keeps it with one tap: Telegram share (e.g. to Saved Messages), their own mail app, or a copy.
+  var CO = { name: "CÔNG TY TNHH PRONET SERVICES", mst: "4202052054", addr: "Lot 57, A3 Street, VCN Phước Long 2, Nam Nha Trang, Khánh Hòa, Vietnam",
+    tg: "@Boat_nhatrang", tgUrl: "https://t.me/Boat_nhatrang", zalo: "+84\u00a0389\u00a0935\u00a0306", zaloUrl: "https://zalo.me/84389935306", site: "travel.pronetservicesvn.com" };
+  // full-screen photo viewer: tap a tour photo to see it large; swipe or arrows, Esc or \u00d7 to close
+  function bestSrc(im) {
+    var best = im.currentSrc || im.src, w = 0;
+    (im.getAttribute("srcset") || "").split(",").forEach(function (c) { var m = /(\S+)\s+(\d+)w/.exec(c.trim()); if (m && +m[2] > w) { w = +m[2]; best = m[1]; } });
+    return best;
+  }
+  function photoView(imgs, start, labels) {
+    labels = labels || {};
+    var ov = document.createElement("div"), last = document.activeElement;
+    ov.className = "pv-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
+    ov.innerHTML = '<div class="pv-track"></div><button type="button" class="pv-x">\u00d7</button><button type="button" class="pv-a pv-prev">\u2039</button><button type="button" class="pv-a pv-next">\u203a</button><span class="pv-n"></span>';
+    var tr = ov.querySelector(".pv-track"), n = ov.querySelector(".pv-n"), pr = ov.querySelector(".pv-prev"), nx = ov.querySelector(".pv-next"), x = ov.querySelector(".pv-x");
+    x.setAttribute("aria-label", labels.close || "Close"); pr.setAttribute("aria-label", labels.prev || "Previous photo"); nx.setAttribute("aria-label", labels.next || "Next photo");
+    imgs.forEach(function (im) { var i = document.createElement("img"); i.src = bestSrc(im); i.alt = im.alt || ""; i.decoding = "async"; tr.appendChild(i); });
+    var cur = function () { return Math.round(tr.scrollLeft / (tr.clientWidth || 1)); };
+    var upd = function () { var i = cur(); n.textContent = (i + 1) + " / " + imgs.length; pr.disabled = i <= 0; nx.disabled = i >= imgs.length - 1; };
+    var go = function (dir) { tr.scrollBy({ left: dir * tr.clientWidth, behavior: "smooth" }); };
+    var key = function (e) {
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); }
+      else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); e.stopPropagation(); go(e.key === "ArrowRight" ? 1 : -1); }
+    };
+    var close = function () { document.removeEventListener("keydown", key, true); ov.remove(); document.documentElement.classList.remove("pv-open"); try { if (last) last.focus({ preventScroll: true }); } catch (e) {} };
+    x.onclick = close; pr.onclick = function () { go(-1); }; nx.onclick = function () { go(1); };
+    tr.addEventListener("scroll", upd, { passive: true });
+    document.addEventListener("keydown", key, true);
+    document.body.appendChild(ov); document.documentElement.classList.add("pv-open");
+    var many = imgs.length > 1; pr.hidden = nx.hidden = n.hidden = !many;
+    tr.scrollLeft = start * tr.clientWidth; upd();
+    try { x.focus({ preventScroll: true }); } catch (e) {}
+  }
+  // the photos of a gallery track: a plain <img> per slide, or the sharp one of a blurred-background slide
+  function trackImgs(tr) { return Array.prototype.map.call(tr.children, function (el) { return el.tagName === "IMG" ? el : el.querySelector(".ts-fg,.fg") || el.querySelector("img"); }); }
+  var MAIL_ON = false;   // build.py switches this on once the mailbox settings are in Netlify (MAIL_USER, MAIL_PASS): then guests may leave an e-mail
+  function mailOk(v) { return /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v); }
+  // PT-MMDD-NNN by the Vietnam date: short enough to say on the phone
+  function orderId() { var vn = new Date(Date.now() + 7 * 3600e3), p = function (n) { return String(n).padStart(2, "0"); }; return "PT-" + p(vn.getUTCMonth() + 1) + p(vn.getUTCDate()) + "-" + (100 + Math.floor(Math.random() * 900)); }
+  // o: { id, title, date, r (from cartCalc), l (language), t (texts) }
+  function confText(o) {
+    var t = o.t, L = [t("conf.no") + " " + o.id + " " + t("conf.got"), "", o.title];
+    if (o.date) L.push(o.date.charAt(0).toUpperCase() + o.date.slice(1));
+    o.r.rows.forEach(function (x) {
+      L.push(t("cart." + x.k) + (x.n != null ? " " + x.n + " \u00d7 " + cartMoney(x.price, o.l) + " = " : ": ") + cartMoney(x.sum, o.l));
+    });
+    var usd = cartUsd(o.r.total, o.l);
+    L.push(t("cart.total") + ": " + cartMoney(o.r.total, o.l) + (usd ? " (" + usd + ")" : ""), "", t("conf.next") + ":",
+      "1. " + t("conf.s1"), "2. " + t("conf.s2"), "3. " + t("conf.s3"), "",
+      "Telegram: " + CO.tg + " \u00b7 Zalo: " + CO.zalo, CO.site, "", CO.name, t("conf.mst") + " " + CO.mst, CO.addr);
+    return L.join("\n");
+  }
+  // the confirmation as a picture: on a phone it goes to the share sheet (Save image, Telegram, Notes), on a computer it downloads.
+  // Drawn as soon as the confirmation shows, so the tap itself can open the share sheet (browsers allow that only straight after a tap).
+  function confImage(o) {
+    var t = o.t, W = 1080, P = 80, cs = getComputedStyle(document.documentElement), v = function (n, d) { return (cs.getPropertyValue(n) || "").trim() || d; };
+    var ff = getComputedStyle(document.body).fontFamily || "sans-serif", navy = v("--navy", "#13294b"), sand = v("--sand-dark", "#9a7230"), muted = v("--muted", "#5f6b7a");
+    var c = document.createElement("canvas"), x = c.getContext("2d"), items = [], y;
+    var add = function (txt, size, weight, color, gap) { items.push({ s: String(txt), z: size, w: weight || 400, c: color || navy, g: gap || 0 }); };
+    add("PRONET TRAVEL", 28, 800, sand); add(t("conf.no") + " " + o.id, 60, 800, navy, 18); add(o.title, 40, 700, navy, 36);
+    if (o.date) add(o.date.charAt(0).toUpperCase() + o.date.slice(1), 34, 400, navy, 10);
+    o.r.rows.forEach(function (r, i) { add(t("cart." + r.k) + (r.n != null ? " " + r.n + " \u00d7 " + cartMoney(r.price, o.l) + " = " : ": ") + cartMoney(r.sum, o.l), 34, 400, navy, i ? 6 : 26); });
+    var usd = cartUsd(o.r.total, o.l);
+    add(t("cart.total") + ": " + cartMoney(o.r.total, o.l) + (usd ? "  (" + usd + ")" : ""), 42, 800, navy, 18);
+    add(t("conf.next"), 28, 800, sand, 44);
+    ["conf.s1", "conf.s2", "conf.s3"].forEach(function (k, i) { add((i + 1) + ". " + t(k), 32, 400, navy, i ? 8 : 14); });
+    add("Telegram " + CO.tg + "   \u00b7   Zalo " + CO.zalo, 32, 700, navy, 44); add(CO.site, 30, 400, sand, 8);
+    add(CO.name, 26, 700, muted, 40); add(t("conf.mst") + " " + CO.mst, 26, 400, muted, 4); add(CO.addr, 26, 400, muted, 4);
+    var wrap = function (it) {   // splits a line into rows that fit the card
+      x.font = it.w + " " + it.z + "px " + ff;
+      var out = [], cur = "";
+      it.s.split(" ").forEach(function (w) { var n = cur ? cur + " " + w : w; if (cur && x.measureText(n).width > W - 2 * P) { out.push(cur); cur = w; } else cur = n; });
+      out.push(cur); return out;
+    };
+    var H = P + 20; items.forEach(function (it) { it.rows = wrap(it); H += it.g + it.rows.length * it.z * 1.32; }); H += P;
+    c.width = W; c.height = Math.ceil(H);
+    x.fillStyle = "#fdf9f1"; x.fillRect(0, 0, W, c.height);
+    x.fillStyle = sand; x.fillRect(0, 0, W, 14);
+    x.textBaseline = "top"; y = P + 10;
+    items.forEach(function (it) {
+      y += it.g; x.font = it.w + " " + it.z + "px " + ff; x.fillStyle = it.c;
+      it.rows.forEach(function (row) { x.fillText(row, P, y); y += it.z * 1.32; });
+    });
+    return c;
+  }
+  function confSave(c, name) {
+    c.toBlob(function (b) {
+      var file = null; try { file = new File([b], name, { type: "image/png" }); } catch (e) {}
+      var phone = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+      if (phone && file && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file] }).catch(function () {}); return; }
+      var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    }, "image/png");
+  }
+  function confDraw(box, o) {
+    var el = function (tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+    var t = o.t, text = confText(o);
+    box.textContent = "";
+    box.appendChild(el("p", "conf-no", t("conf.no") + " " + o.id));
+    if (o.mail) box.appendChild(el("p", "conf-mail", t("conf.mailsent").replace("{m}", o.mail)));
+    var card = el("div", "cart"); cartDraw(card, o.r, o.l, t, o.title, o.date, true); box.appendChild(card);
+    box.appendChild(el("p", "conf-h", t("conf.next")));
+    var ol = el("ol", "conf-steps"); ["conf.s1", "conf.s2", "conf.s3"].forEach(function (k) { ol.appendChild(el("li", null, t(k))); }); box.appendChild(ol);
+    box.appendChild(el("p", "conf-h", t("conf.keep")));
+    box.appendChild(el("p", "conf-tip", t("conf.shot")));
+    var keep = el("div", "conf-keep"), pic = null;
+    try { pic = confImage(o); } catch (e) {}
+    if (pic) { var a0 = el("button", "btn btn-dark conf-img", t("conf.img")); a0.type = "button"; a0.onclick = function () { confSave(pic, o.id + ".png"); }; keep.appendChild(a0); }
+    var a1 = el("a", "btn btn-dark", t("conf.tg")); a1.href = "https://t.me/share/url?url=" + encodeURIComponent("https://" + CO.site) + "&text=" + encodeURIComponent(text); a1.target = "_blank"; a1.rel = "noopener";
+    var b3 = el("button", "btn btn-ghost", t("conf.copy")); b3.type = "button";
+    b3.onclick = function () {
+      var done = function () { b3.textContent = t("conf.copied"); setTimeout(function () { b3.textContent = t("conf.copy"); }, 2200); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { window.prompt("", text); }); else window.prompt("", text);
+    };
+    keep.appendChild(a1); keep.appendChild(b3); box.appendChild(keep);
+    box.appendChild(el("p", "conf-h", t("conf.contacts")));
+    var cs = el("div", "conf-keep conf-cs"), c1 = el("a", "btn btn-ghost", "Telegram " + CO.tg), c2 = el("a", "btn btn-ghost", "Zalo " + CO.zalo);
+    c1.href = CO.tgUrl; c2.href = CO.zaloUrl; c1.target = c2.target = "_blank"; c1.rel = c2.rel = "noopener"; cs.appendChild(c1); cs.appendChild(c2); box.appendChild(cs);
+    var co = el("p", "conf-co"); co.appendChild(el("b", null, CO.name)); co.appendChild(document.createElement("br"));
+    co.appendChild(document.createTextNode(t("conf.mst") + " " + CO.mst)); co.appendChild(document.createElement("br")); co.appendChild(document.createTextNode(CO.addr));
+    box.appendChild(co);
+  }
   // CART END
 
   function track(name, params) {
@@ -2935,7 +3197,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
   var modal = $("#quick"), qForm = $("#q-form"), qMsg = $("#q-msg"), lastFocus = null, sentOnce = false;
   // tours that can also be booked privately; "en" is what lands in the booking you receive
   var PRIVATE = {
-    sea: { label: "pv.sea", note: "pv.sea.note", offer: "pv.sea.offer", min: 0, boat: 7000000, en: "VIP BOAT (from 7,000,000 VND per boat)" },
+    sea: { label: "pv.sea", note: "pv.sea.note", offer: "pv.sea.offer", min: 0, boat: 7000000, extra: 200000, en: "VIP BOAT (7,000,000 VND per boat + 200,000 VND ticket for each guest after the first)" },
     x5:  { label: "pv.x5", note: "pv.x5.note", offer: "pv.x5.offer", min: 4, per: 1250000, en: "VIP GROUP (4+ people, 1,250,000 VND per person)" }
   };
   function qGuests() { return (parseInt($("#q-adults").value, 10) || 0) + (parseInt($("#q-children").value, 10) || 0); }
@@ -2953,12 +3215,12 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
     if (!PRICE[tour]) { box.hidden = true; return null; }
     var pv = PRIVATE[tour], priv = !!pv && qForm.querySelector('input[name="q-fmt"][value="private"]').checked;
     var r = cartCalc({ adult: PRICE[tour], kid: KID[tour], adults: $("#q-adults").value, children: $("#q-children").value,
-      per: priv && pv.per, min: pv && pv.min, boat: priv && pv.boat });
+      per: priv && pv.per, min: pv && pv.min, boat: priv && pv.boat, extra: priv && pv.extra });
     var dv = $("#q-date").value, date = "";
     if (dv) { try { date = new Date(dv + "T00:00:00Z").toLocaleDateString({ ru: "ru-RU", en: "en-GB", fr: "fr-FR", vi: "vi-VN" }[lang], { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }); } catch (e) { date = dv; } }
     var title = (qForm.querySelector('input[name="q-tour"]:checked + span b') || {}).textContent || "";
     box.hidden = false; cartDraw(box, r, lang, tx, title, date);
-    $("#q-bar-total").textContent = (r.from ? tx("cart.from") + " " : "") + cartMoney(r.total, lang);
+    $("#q-bar-total").textContent = cartMoney(r.total, lang);
     $("#q-bar-usd").textContent = cartUsd(r.total, lang);
     return r;
   }
@@ -2979,12 +3241,14 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
   });
   qForm.addEventListener("input", function () { qSave(); });
   $("#q-name").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("#q-contact").focus(); } });
+  $("#q-email-f").hidden = !MAIL_ON;
+  if (MAIL_ON) $("#q-contact").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("#q-email").focus(); } });
   $("#q-addhotel").addEventListener("click", function () { $("#q-hotel-f").hidden = false; this.hidden = true; $("#q-hotel").focus(); });
   // what the visitor typed is kept in this browser for a week, so closing the window loses nothing
   var DRAFT = "pt_qdraft";
   function qSave() {
     try {
-      localStorage.setItem(DRAFT, JSON.stringify({ t: Date.now(), name: $("#q-name").value, contact: $("#q-contact").value, hotel: $("#q-hotel").value,
+      localStorage.setItem(DRAFT, JSON.stringify({ t: Date.now(), name: $("#q-name").value, contact: $("#q-contact").value, email: $("#q-email").value, hotel: $("#q-hotel").value,
         adults: $("#q-adults").value, children: $("#q-children").value }));
     } catch (x) {}
   }
@@ -2992,7 +3256,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
     try {
       var d = JSON.parse(localStorage.getItem(DRAFT) || "null");
       if (!d || Date.now() - d.t > 7 * 864e5) return;
-      ["name", "contact", "hotel", "adults", "children"].forEach(function (k) { var el = $("#q-" + k); if (d[k] && !el.value) el.value = d[k]; });
+      ["name", "contact", "email", "hotel", "adults", "children"].forEach(function (k) { var el = $("#q-" + k); if (d[k] && !el.value) el.value = d[k]; });
       if ($("#q-hotel").value) { $("#q-hotel-f").hidden = false; $("#q-addhotel").hidden = true; }
     } catch (x) {}
   }
@@ -3098,6 +3362,11 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
   }
   var galRaf = 0;
   $("#d-track").addEventListener("scroll", function () { if (!galRaf) galRaf = requestAnimationFrame(function () { galRaf = 0; galCount(); }); }, { passive: true });
+  $("#d-track").addEventListener("click", function (e) {
+    var tr = $("#d-track"), sl = e.target.closest && e.target.closest("#d-track > *");
+    if (!sl) return;
+    photoView(trackImgs(tr), Array.prototype.indexOf.call(tr.children, sl), { close: tx("det.close"), prev: tx("det.prev"), next: tx("det.next") });
+  });
   function galGo(dir) { var tr = $("#d-track"); tr.scrollBy({ left: dir * tr.clientWidth, behavior: "smooth" }); }
   $("#d-prev").addEventListener("click", function () { galGo(-1); });
   $("#d-next").addEventListener("click", function () { galGo(1); });
@@ -3239,7 +3508,6 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
     }
   });
-  $("#q-name").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("#q-contact").focus(); } });
   function confetti() {
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     function fire() { try { window.confetti({ particleCount: 90, spread: 70, origin: { y: 0.7 }, colors: ["#b28842", "#f3d496", "#4c9a62", "#fdf9f1"], zIndex: 200 }); } catch (e) {} }
@@ -3254,13 +3522,19 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
     n.classList.toggle("bad", !n.value.trim()); c.classList.toggle("bad", !c.value.trim()); $("#q-date-b").classList.toggle("bad", !dOk);
     if (!dOk) { qMsg.className = "form-msg err"; qMsg.textContent = tx("cal.late"); qCal.sync(); qCal.open(); qCart(); return; }   // e.g. the window stayed open past 17:00
     if (!n.value.trim() || !c.value.trim()) { qMsg.className = "form-msg err"; qMsg.textContent = tx("form.check"); (!n.value.trim() ? n : c).focus(); return; }
+    var em = $("#q-email"), mail = MAIL_ON ? em.value.trim() : "";
+    if (mail && !mailOk(mail)) { em.classList.add("bad"); qMsg.className = "form-msg err"; qMsg.textContent = tx("q.email.bad"); em.focus(); return; }
+    if (MAIL_ON && !mail && mailOk(c.value.trim())) mail = c.value.trim();   // an e-mail typed as the contact counts too
     var tour = (qForm.querySelector('input[name="q-tour"]:checked') || {}).value || "other";
     var pv = PRIVATE[tour], priv = !!pv && qForm.querySelector('input[name="q-fmt"][value="private"]').checked;
     if (priv && pv.min && qGuests() < pv.min) { qMsg.className = "form-msg err"; qMsg.textContent = tx("pv.min"); $("#q-adults").focus(); return; }
-    var cr = qCart();
-    var body = ["form-name=contact", "bot-field=", "total=" + encodeURIComponent(cr ? cartText(cr) : ""), "format=" + encodeURIComponent(pv ? (priv ? pv.en : "Shared group") : ""), "name=" + encodeURIComponent(n.value.trim()), "contact=" + encodeURIComponent(c.value.trim()),
+    var cr = qCart(), oid = orderId(), dv = $("#q-date").value;
+    var oTitle = (qForm.querySelector('input[name="q-tour"]:checked + span b') || {}).textContent || "";
+    var oDate = dv ? new Date(dv + "T00:00:00Z").toLocaleDateString({ ru: "ru-RU", en: "en-GB", fr: "fr-FR", vi: "vi-VN" }[lang], { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }) : "";
+    var body = ["form-name=contact", "bot-field=", "order=" + encodeURIComponent(oid), "total=" + encodeURIComponent(cr ? cartText(cr) : ""), "format=" + encodeURIComponent(pv ? (priv ? pv.en : "Shared group") : ""), "name=" + encodeURIComponent(n.value.trim()), "contact=" + encodeURIComponent(c.value.trim()),
       "date=" + encodeURIComponent(dt.value), "adults=" + encodeURIComponent($("#q-adults").value), "children=" + encodeURIComponent($("#q-children").value),
       "hotel=" + encodeURIComponent($("#q-hotel").value.trim()),
+      "guests=" + encodeURIComponent(qGuests() + (/\+/.test($("#q-adults").value + $("#q-children").value) ? "+" : "")), "email=" + encodeURIComponent(mail), "lang=" + lang,
       "tour=" + encodeURIComponent(TOUR_EN[tour] || tour), "source=" + encodeURIComponent("Quick booking popup, site language: " + LANG_EN[lang])].join("&");
     var btns = $$("button[type=submit]", qForm); btns.forEach(function (b) { b.disabled = true; });
     qMsg.className = "form-msg"; qMsg.textContent = "…";
@@ -3268,13 +3542,15 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
       .then(function (r) {
         if (!r.ok) throw new Error(r.status);
         track("generate_lead", { tour: tour, form: "quick", currency: "VND", value: PRICE[tour] || 0 });
+        if (cr) confDraw($("#q-conf"), { id: oid, title: oTitle, date: oDate, r: cr, l: lang, t: tx, mail: mail });
         sentOnce = true; qForget(); qForm.reset(); qForm.querySelector('input[value="' + tour + '"]').checked = true; syncFmt(); qCal.sync(true); qCart();
         $("#q-step1").hidden = true; $("#q-done").hidden = false; confetti();
+        try { $("#quick .modal-card").scrollTop = 0; } catch (x) {}   // the confirmation starts at the top
       })
       .catch(function () { qMsg.className = "form-msg err"; qMsg.textContent = tx("form.err"); })
       .then(function () { btns.forEach(function (b) { b.disabled = false; }); });
   });
-  [$("#q-name"), $("#q-contact")].forEach(function (i) { i.addEventListener("input", function () { i.classList.remove("bad"); }); });
+  [$("#q-name"), $("#q-contact"), $("#q-email")].forEach(function (i) { i.addEventListener("input", function () { i.classList.remove("bad"); }); });
 
 
   // ---- parallax: images drift slower than the page; hero text eases away; card tilt on desktop ----
@@ -3478,6 +3754,7 @@ if(ios)c+=" ios";d.className+=c;})(document.documentElement);</script>
   observeReveals();
   firstPass = false;
   updateSticky();
+  if (window.__ptReplay) window.__ptReplay();   // a tap made while the page was still loading
 })();
 </script>
 <script>
