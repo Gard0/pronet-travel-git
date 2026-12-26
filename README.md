@@ -15,6 +15,13 @@ Build: `pip install pillow && python3 build.py`, then deploy the `build/` folder
 Netlify builds automatically from the `main` branch (`netlify.toml`: `python3 build.py`, publish `build/`; Pillow from `requirements.txt`).
 Changes go through pull requests: each PR gets a Netlify deploy preview link; merge to `main` publishes the site.
 
+## Netlify credits
+
+Credit-based plan: each production deploy costs 15 credits, Deploy Previews are free, bandwidth 20 credits per GB,
+Netlify Forms free. So: work on Deploy Previews and merge into main in one go, not change by change.
+`netlify.toml` skips the build when a merge changes nothing the site is built from (tests, README).
+One visit weighs about 0.5 MB (first screen) to 4 MB (whole home page scrolled; the two videos load only when reached).
+
 ## Confirmation e-mail to guests
 
 After a booking, `netlify/functions/submission-created` sends the guest a confirmation (number, tour, date, sums, next steps, contacts, MST)
