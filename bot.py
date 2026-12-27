@@ -71,6 +71,7 @@ def data(lang, d, src, faq, tdata):
     for k, s in (('f.name', 'form.name'), ('f.contact', 'form.contact'), ('f.contact.ph', 'form.contact.ph'), ('f.check', 'form.check'), ('f.err', 'form.err')):
         ui[k] = d[s]
     ui['esim'] = d['esim.text']; ui['esim.btn'] = d['esim.btn']
+    for k in ('pc.agree', 'pc.link', 'pc.need'): ui[k] = d[k]   # consent box of the chat booking form
     ui['kids'] = '%s:\n%s\n%s' % (d['hm.kids.title'], '\n'.join('• %s: %s' % (d['hm.kid%d.h' % i], d['hm.kid%d.p' % i].split(' · ')[0]) for i in (1, 2, 3)), UI['kids.tail'][lang])
     ui.pop('kids.tail')
     tours = []

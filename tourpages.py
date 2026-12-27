@@ -116,11 +116,18 @@ PAGE_CSS = '''
   .tp-form .q-field span{display:block;font-size:13.5px;font-weight:700;margin-bottom:6px;color:var(--navy)}
   .tp-form input{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
   .tp-form .btn{min-height:50px;width:100%}
+  .tp-form .pc input{width:20px;height:20px;min-height:0;padding:0;border-radius:4px}
+  .pc label>span{min-width:0}
   .tp-others{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:6px}
   .tp-others a{display:flex;flex-direction:column;background:var(--paper);border-radius:16px;overflow:hidden;color:var(--navy);box-shadow:0 6px 16px rgba(0,0,0,.06)}
   .tp-others img{width:100%;aspect-ratio:16/9;object-fit:cover;background:#e9e1d1}
   .tp-others span{padding:10px 12px 2px;font-weight:700;font-size:15px;line-height:1.3}
   .tp-others small{padding:0 12px 12px;color:var(--sand-dark);font-weight:700}
+  .tp-revs{margin-top:34px}
+  .tp-revs-l{color:var(--muted);margin:0 0 14px}
+  .tp-rev-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+  .tp-rev-g .rev{margin:0;width:auto;max-width:none}
+  .tp-revs-a{display:inline-block;margin-top:14px;color:var(--sand-dark);font-weight:700;text-decoration:underline}
   .tp-bar{display:none}
   .lang a{color:inherit;font-size:12.5px;font-weight:700;letter-spacing:.3px;padding:6px 8px;border-radius:999px;min-width:36px;min-height:36px;display:inline-flex;align-items:center;justify-content:center;opacity:.8}
   .lang a:hover{opacity:1}
@@ -198,7 +205,10 @@ def page(tid, lang, d, data, ctx):
          'provider': {'@id': base + '/#agency'},
          'offers': [{'@type': 'Offer', 'name': WORDS['adult'][lang], 'price': data['PRICE'][tid], 'priceCurrency': 'VND', 'availability': 'https://schema.org/InStock', 'url': url}]
                    + ([{'@type': 'Offer', 'name': WORDS['child'][lang], 'price': data['KID'][tid], 'priceCurrency': 'VND', 'availability': 'https://schema.org/InStock', 'url': url}] if tid in data['KID'] else []),
-         **({'description': lead + ' ' + ' '.join(ctx['terms'](tid, lang))} if ctx.get('terms') else {})},
+         **({'description': lead + ' ' + ' '.join(ctx['terms'](tid, lang))} if ctx.get('terms') else {}),
+         **({'review': [{'@type': 'Review', 'author': {'@type': 'Person', 'name': r['n'].get(lang, r['n']['ru'])}, 'reviewBody': r['t'].get(lang, r['t']['ru']), 'inLanguage': lang,
+                         **({'reviewRating': {'@type': 'Rating', 'ratingValue': r['stars'], 'bestRating': 5}} if r.get('stars') else {}),
+                         'publisher': {'@type': 'Organization', 'name': r['src']} if r.get('src') else {'@type': 'Organization', 'name': 'Telegram: Boat_nhatrang', 'url': 'https://t.me/Boat_nhatrang'}} for r in ctx['reviews']]} if tid == 'sea' and ctx.get('reviews') else {})},
         {'@type': 'BreadcrumbList', 'itemListElement': [
             {'@type': 'ListItem', 'position': 1, 'name': WORDS['home'][lang], 'item': '%s/%s/' % (base, lang)},
             {'@type': 'ListItem', 'position': 2, 'name': d['nav.tours'], 'item': '%s/%s/#tours' % (base, lang)},
@@ -233,6 +243,11 @@ def page(tid, lang, d, data, ctx):
     tour_en = data['TOUR_EN'].get(tid, tid)
     lang_en = {'ru': 'Russian', 'en': 'English', 'fr': 'French', 'vi': 'Vietnamese'}[lang]
     pv_offer, pv_field, j_pv = private_parts(tid, d)
+    revs = ctx.get('reviews') if tid == 'sea' else None   # the Telegram group reviews are all about the sea tour
+    pk = lambda o: o.get(lang, o['ru'])
+    reviews = ('<section class="tp-revs"><h2>%s</h2><p class="tp-revs-l">%s</p><div class="tp-rev-g">%s</div><a class="tp-revs-a" href="https://t.me/Boat_nhatrang" target="_blank" rel="noopener">%s</a></section>'
+               % (e(d['rev.title']), e(d['rev.lead']), ''.join('<figure class="rev"><blockquote>%s</blockquote><figcaption><span class="rev-av">%s</span><span><b>%s</b><small>%s%s</small></span></figcaption>%s</figure>'
+                  % (e(pk(r['t'])), e(pk(r['n'])[:1]), e(pk(r['n'])), e(pk(r['d'])), (' · %s %s' % (r['src'], '★' * r.get('stars', 0))) if r.get('src') else '', '<i class="rev-tr">%s</i>' % e(d['rev.tr']) if lang != 'ru' else '') for r in revs), e(d['rev.all']))) if revs else ''
     pv = PRIVATE.get(tid)
     tkeys = ['cart.h', 'cart.adults', 'cart.children', 'cart.group', 'cart.boat', 'cart.extra', 'cart.total', 'cart.from', 'q.cash', 'pv.min',
              'cal.pick', 'cal.days', 'cal.cutoff', 'cal.prev', 'cal.next', 'cal.late',
@@ -302,6 +317,7 @@ def page(tid, lang, d, data, ctx):
         <h2>%(h_note)s</h2>
         <p class="ts-note">%(note)s</p>
         %(pv_offer)s
+        %(reviews)s
         <form class="tp-form" id="book" novalidate>
           <h2>%(m_title)s</h2>
           <p>%(m_lead)s</p>
@@ -311,6 +327,7 @@ def page(tid, lang, d, data, ctx):
           <label class="q-field"><span>%(f_name)s</span><input id="t-name" type="text" autocomplete="name" placeholder="%(f_name_ph)s"></label>
           <label class="q-field"><span>%(f_contact)s</span><input id="t-contact" type="text" autocomplete="tel" placeholder="%(f_contact_ph)s"></label>
           <label class="q-field" id="t-email-f" hidden><span>%(f_email)s</span><input id="t-email" type="email" autocomplete="email" inputmode="email" placeholder="name@mail.com"><small class="q-hint">%(f_email_hint)s</small></label>
+          <div class="pc"><label><input type="checkbox" class="pc-box"><span>%(pc_agree)s <a data-pc-link href="/%(lang)s/privacy/" target="_blank" rel="noopener">%(pc_link)s</a></span></label><p class="pc-alt" hidden>%(pc_need)s <a href="tel:+84389935306">+84&nbsp;389&nbsp;935&nbsp;306</a> · <a href="mailto:travel@pronetservicesvn.com">travel@pronetservicesvn.com</a></p></div>
           <div class="cart" id="t-cart" aria-live="polite"></div>
           <button class="btn btn-sand btn-shine" type="submit">%(m_submit)s</button>
           <div class="form-msg" id="t-msg" role="status" aria-live="polite"></div>
@@ -331,7 +348,7 @@ def page(tid, lang, d, data, ctx):
   </div>
 </main>
 <div class="tp-bar" id="tp-bar"><div class="ts-price"><b id="tp-bar-p">%(price)s</b><small id="tp-bar-s">%(kid)s</small></div><a href="#book" class="btn btn-sand btn-shine" id="tp-bar-b">%(book)s</a></div>
-<footer><div class="wrap"><div class="copy">%(rights)s · <a href="/%(lang)s/">PRONET Travel</a></div></div></footer>
+<footer><div class="wrap"><div class="copy">%(rights)s · <a href="/%(lang)s/">PRONET Travel</a> · <a href="/%(lang)s/privacy/" data-pc-link>%(pc_link)s</a> · <a href="#" data-ck>%(ck_settings)s</a></div></div></footer>
 <script>
 (function () {
   var b = document.getElementById("burger"), m = document.getElementById("menu"), bar = document.getElementById("top-bar");
@@ -399,6 +416,7 @@ def page(tid, lang, d, data, ctx):
     var dt = $("t-date");
     if (!dayOk(dt.value, tDays())) { $("t-date-b").classList.add("bad"); msg.className = "form-msg err"; msg.textContent = tx("cal.late"); tCal.sync(); tCal.open(); draw(); return; }
     if (!n.value.trim() || !c.value.trim()) { msg.className = "form-msg err"; msg.textContent = %(j_check)s; (n.value.trim() ? c : n).focus(); return; }
+    if (!pcOk(f)) { msg.className = "form-msg"; msg.textContent = ""; return; }
     var priv = isPriv();
     if (priv && PV.min && people() < PV.min) { msg.className = "form-msg err"; msg.textContent = tx("pv.min"); $("t-adults").focus(); return; }
     var em = $("t-email"), mail = MAIL_ON ? em.value.trim() : "";
@@ -408,7 +426,7 @@ def page(tid, lang, d, data, ctx):
     var oDate = dv ? new Date(dv + "T00:00:00Z").toLocaleDateString({ ru: "ru-RU", en: "en-GB", fr: "fr-FR", vi: "vi-VN" }[L], { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }) : "";
     var body = ["form-name=contact", "bot-field=", "order=" + encodeURIComponent(oid), "name=" + encodeURIComponent(n.value.trim()), "contact=" + encodeURIComponent(c.value.trim()),
       "date=" + encodeURIComponent(dt.value), "adults=" + encodeURIComponent($("t-adults").value), "children=" + encodeURIComponent($("t-children").value),
-      "total=" + encodeURIComponent(cartText(r)), "guests=" + encodeURIComponent(people() + (/\\+/.test($("t-adults").value + $("t-children").value) ? "+" : "")), "email=" + encodeURIComponent(mail), "lang=%(lang)s", "format=" + encodeURIComponent(PV ? (priv ? PV.en : "Shared group") : ""),
+      "total=" + encodeURIComponent(cartText(r)), "guests=" + encodeURIComponent(people() + (/\\+/.test($("t-adults").value + $("t-children").value) ? "+" : "")), "email=" + encodeURIComponent(mail), "lang=%(lang)s", "consent=" + encodeURIComponent(pcVal()), "format=" + encodeURIComponent(PV ? (priv ? PV.en : "Shared group") : ""),
       "tour=" + encodeURIComponent(%(j_tour)s), "source=" + encodeURIComponent("Tour page, site language: %(lang_en)s")].join("&");
     var btn = f.querySelector('button[type="submit"]'); btn.disabled = true;   // the send button (the first button in the form is the date) msg.className = "form-msg"; msg.textContent = "…";
     fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body })
@@ -434,7 +452,7 @@ def page(tid, lang, d, data, ctx):
            h_incl=e(d['det.incl']), incl=incl, extra_box=('<div><h2>%s</h2><ul class="ts-list no">%s</ul></div>' % (e(d['det.extra']), extra)) if extra else '',
            h_note=e(d['det.note']), note=e(c['note']), m_title=e(d['m.title']), m_lead=e(d['m.lead']), f_name=e(d['form.name']), f_name_ph=ea(d['form.name.ph']),
            f_contact=e(d['form.contact']), f_email=e(d['q.email']), f_email_hint=e(d['q.email.hint']), f_contact_ph=ea(d['form.contact.ph']), m_submit=e(d['m.submit']), m_note=e(d['m.note']), price=e(price), kid=e(kid),
-           terms=''.join('<li>%s</li>' % e(x) for x in ctx['terms'](tid, lang)) if ctx.get('terms') else '', write=e(WORDS['write'][lang]), ico_tg=ICO_TG, others_h=e(WORDS['others'][lang]), others=others, rights=e(d['footer.rights']),
+           reviews=reviews, terms=''.join('<li>%s</li>' % e(x) for x in ctx['terms'](tid, lang)) if ctx.get('terms') else '', pc_agree=e(d['pc.agree']), pc_link=e(d['pc.link']), pc_need=e(d['pc.need']), ck_settings=e(d['ck.settings']), write=e(WORDS['write'][lang]), ico_tg=ICO_TG, others_h=e(WORDS['others'][lang]), others=others, rights=e(d['footer.rights']),
            j_check=json.dumps(d['form.check'], ensure_ascii=False), j_ok=json.dumps(d['form.ok'], ensure_ascii=False), j_err=json.dumps(d['form.err'], ensure_ascii=False),
            j_tour=json.dumps(tour_en), j_tid=json.dumps(tid), lang_en=lang_en, pv_offer=pv_offer, pv_field=pv_field, j_pv=j_pv, order=order_fields(d), j_price=j_price, j_t=j_t,
            j_title=json.dumps(title, ensure_ascii=False), cart=data['CART'])

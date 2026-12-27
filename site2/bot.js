@@ -92,12 +92,21 @@
     var u = D.ui, f = el("form", "pb-f"); f.noValidate = true;
     function field(label, tag, ph, ac) { var l = el("label", "", label), i = el(tag); if (ph) i.placeholder = ph; if (ac) i.autocomplete = ac; l.appendChild(i); f.appendChild(l); return i; }
     var n = field(u["f.name"], "input", "", "name"), c = field(u["f.contact"], "input", u["f.contact.ph"], "tel"), m = field(u["f.q"], "textarea"), err = el("p"), b = el("button", "", u["f.send"]);
-    m.value = q || ""; m.maxLength = 1000; err.setAttribute("role", "alert"); b.type = "submit"; f.appendChild(err); f.appendChild(b);
+    // consent to the privacy policy (same rule as the site forms): without it, show how to call or e-mail instead
+    var pc = el("div", "pc"), pl = el("label"), pb = el("input"), ps = el("span"), pa = el("a", "", u["pc.link"]), alt = el("p", "pc-alt");
+    pb.type = "checkbox"; pb.className = "pc-box"; pa.href = "/" + D.lang + "/privacy/"; pa.target = "_blank"; pa.rel = "noopener";
+    ps.appendChild(document.createTextNode(u["pc.agree"] + " ")); ps.appendChild(pa); pl.appendChild(pb); pl.appendChild(ps); pc.appendChild(pl);
+    alt.hidden = true; alt.appendChild(document.createTextNode(u["pc.need"] + " "));
+    var tel = el("a", "", "+84 389 935 306"), mail = el("a", "", "travel@pronetservicesvn.com"); tel.href = "tel:+84389935306"; mail.href = "mailto:travel@pronetservicesvn.com";
+    alt.appendChild(tel); alt.appendChild(document.createTextNode(" · ")); alt.appendChild(mail); pc.appendChild(alt);
+    pb.addEventListener("change", function () { if (pb.checked) { pc.classList.remove("bad"); alt.hidden = true; } });
+    m.value = q || ""; m.maxLength = 1000; err.setAttribute("role", "alert"); b.type = "submit"; f.appendChild(pc); f.appendChild(err); f.appendChild(b);
     f.addEventListener("submit", function (e) {
       e.preventDefault(); e.stopPropagation();
       if (!n.value.trim() || !c.value.trim()) { err.textContent = u["f.check"]; (n.value.trim() ? c : n).focus(); return; }
+      if (!pb.checked) { pc.classList.add("bad"); alt.hidden = false; err.textContent = ""; pb.focus(); bottom(); return; }
       b.disabled = true; err.textContent = "";
-      var v = { "form-name": "contact", "bot-field": "", name: n.value.trim(), contact: c.value.trim(), tour: t ? t.id : "other", message: m.value.trim(), source: "Chat bot, site language: " + LANG_EN[D.lang] };
+      var v = { "form-name": "contact", "bot-field": "", name: n.value.trim(), contact: c.value.trim(), tour: t ? t.id : "other", message: m.value.trim(), consent: "yes, " + new Date().toISOString(), source: "Chat bot, site language: " + LANG_EN[D.lang] };
       fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: Object.keys(v).map(function (k) { return k + "=" + encodeURIComponent(v[k]); }).join("&") })
         .then(function (r) { if (!r.ok) throw 0; f.remove(); say(u["f.sent"]); direct(); track("generate_lead", { tour: v.tour, place: "chat_bot" }); })
         .catch(function () { b.disabled = false; err.textContent = u["f.err"]; });

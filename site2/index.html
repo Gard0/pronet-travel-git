@@ -10,7 +10,12 @@
 <meta name="theme-color" content="#f6f0e4">
 <!--FONTPRELOAD-->
 <!-- Google Tag Manager (same container as pronetservicesvn.com) -->
-<script>window.dataLayer=window.dataLayer||[];(function(w,d,i){function g(){if(w.__gtm)return;w.__gtm=1;w.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});var j=d.createElement('script');j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;d.head.appendChild(j);}if(d.readyState==='complete')setTimeout(g,0);else w.addEventListener('load',function(){setTimeout(g,0)});['pointerdown','keydown','scroll'].forEach(function(e){w.addEventListener(e,g,{once:true,passive:true})});})(window,document,'GTM-5WMSXLF2');</script>
+<script>window.dataLayer=window.dataLayer||[];(function(w,d,i){function ok(){try{return localStorage.getItem('pt_consent')==='yes'}catch(e){return false}}
+/* analytics only after the visitor accepts cookies (consent.js), advertising storage stays off; it loads after the page or at the first tap/scroll */
+function g(){if(w.__ptGtmOn||!ok())return;w.__ptGtmOn=1;w.gtag('consent','update',{analytics_storage:'granted'});w.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});var j=d.createElement('script');j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;d.head.appendChild(j);}
+w.gtag=w.gtag||function(){w.dataLayer.push(arguments)};w.gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});w.__ptGtm=g;
+if(d.readyState==='complete')setTimeout(g,0);else w.addEventListener('load',function(){setTimeout(g,0)});['pointerdown','keydown','scroll'].forEach(function(e){w.addEventListener(e,g,{once:true,passive:true})});})(window,document,'GTM-5WMSXLF2');</script>
+<script defer src="/consent.js"></script>
 <!-- End Google Tag Manager -->
 <link rel="preload" as="image" href="/img/hero-boat-m.jpg" media="(max-width: 700px)" fetchpriority="high">
 <link rel="preload" as="image" href="/img/hero-boat-1920.jpg" imagesrcset="/img/hero-boat-960.jpg 960w, /img/hero-boat-1920.jpg 1920w" imagesizes="100vw" media="(min-width: 701px)" fetchpriority="high">
@@ -640,6 +645,12 @@ w.__ptReplay=function(){w.__ptReady=1;clearTimeout(t);d.documentElement.classLis
   .q-sched{margin:6px 0 0;font-size:13px;line-height:1.4;color:var(--muted)}
   #q-form .btn{width:100%;min-height:52px;font-size:16px;margin-top:4px}
   .q-note{color:var(--muted);font-size:12px;text-align:center;margin-top:10px}
+  .pc{margin:4px 0 12px}
+  .pc label{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.45;color:var(--navy);cursor:pointer}
+  .pc input{flex:none;width:20px;height:20px;margin:1px 0 0;accent-color:var(--sand-dark)}
+  .pc a{color:var(--sand-dark);font-weight:700;text-decoration:underline}
+  .pc.bad label{color:#b3261e}
+  .pc-alt{margin:8px 0 0 30px;font-size:13.5px;line-height:1.5;color:var(--navy)}
   .q-field select{display:block;width:100%;min-height:50px;border:1.5px solid #d8d0c2;background:#fff;border-radius:12px;padding:12px 40px 12px 14px;font-size:16px;line-height:24px;color:var(--navy);-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23946c2c' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
   .q-field select:focus{outline:none;border-color:var(--sand);box-shadow:0 0 0 3px rgba(201,166,107,.25)}
   .q-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -1080,7 +1091,7 @@ w.__ptReplay=function(){w.__ptReady=1;clearTimeout(t);d.documentElement.classLis
   <div class="wrap">
     <div class="kicker" data-i18n="rev.kicker">Отзывы</div>
     <h2 data-i18n="rev.title">Что говорят гости</h2>
-    <p class="sub" data-i18n="rev.lead">Настоящие отзывы из нашей Telegram-группы «Морские прогулки Нячанг», в ней больше 600 участников.</p>
+    <p class="sub" data-i18n="rev.lead">Настоящие отзывы с Tripster и из нашей Telegram-группы «Морские прогулки Нячанг», в ней больше 600 участников.</p>
   </div>
   <div class="rev-row" id="reviews"></div>
   <div class="wrap rev-nav">
@@ -1284,7 +1295,7 @@ w.__ptReplay=function(){w.__ptReady=1;clearTimeout(t);d.documentElement.classLis
       <form class="lead-form" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" id="lead-form">
         <input type="hidden" name="form-name" value="contact">
         <!-- fields sent by the quick booking window and the tour pages: Netlify drops any field not declared here ("message" is the textarea below) -->
-        <input type="hidden" name="adults"><input type="hidden" name="children"><input type="hidden" name="hotel"><input type="hidden" name="format"><input type="hidden" name="total"><input type="hidden" name="order"><input type="hidden" name="email"><input type="hidden" name="lang">
+        <input type="hidden" name="adults"><input type="hidden" name="children"><input type="hidden" name="hotel"><input type="hidden" name="format"><input type="hidden" name="total"><input type="hidden" name="order"><input type="hidden" name="email"><input type="hidden" name="lang"><input type="hidden" name="consent">
         <p class="hp" aria-hidden="true"><label>Don’t fill this out: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
 
         <div class="field">
@@ -1326,6 +1337,7 @@ w.__ptReplay=function(){w.__ptReady=1;clearTimeout(t);d.documentElement.classLis
           <label for="f-msg" data-i18n="form.msg">Комментарий</label>
           <textarea id="f-msg" name="message" data-i18n-ph="form.msg.ph" placeholder="Вопросы, пожелания, количество детей и т. д."></textarea>
         </div>
+        <div class="field full"><div class="pc"><label><input type="checkbox" class="pc-box"><span><span data-i18n="pc.agree">Согласен(-на) на обработку моих данных для бронирования.</span> <a data-pc-link href="/ru/privacy/" target="_blank" rel="noopener" data-i18n="pc.link">Политика конфиденциальности</a></span></label><p class="pc-alt" hidden><span data-i18n="pc.need">Отметьте согласие, чтобы отправить заявку. Не хотите оставлять данные на сайте? Позвоните или напишите нам:</span> <a href="tel:+84389935306">+84&nbsp;389&nbsp;935&nbsp;306</a> · <a href="mailto:travel@pronetservicesvn.com">travel@pronetservicesvn.com</a></p></div></div>
         <div class="form-actions">
           <button class="btn btn-dark" type="submit" data-i18n="form.submit">Отправить заявку</button>
           <div class="form-msg" id="form-msg" role="status" aria-live="polite"></div>
@@ -1387,7 +1399,7 @@ w.__ptReplay=function(){w.__ptReady=1;clearTimeout(t);d.documentElement.classLis
         <a href="https://t.me/Boat_nhatrang" target="_blank" rel="noopener" aria-label="Telegram"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.8 15.2l-.4 4.1c.6 0 .8-.3 1.1-.6l2.6-2.5 5.4 4c1 .5 1.7.3 2-.9l3.6-16.9c.3-1.5-.5-2.1-1.6-1.7L1.5 9.9c-1.5.6-1.5 1.4-.3 1.8l5.3 1.7L19.3 5c.6-.4 1.2-.2.7.2z"/></svg></a>
       </div>
     </div>
-    <div class="copy" data-i18n="footer.rights">© 2026 Pronet Travel. Все права защищены</div>
+    <div class="copy"><span data-i18n="footer.rights">© 2026 Pronet Travel. Все права защищены</span> · <a href="/ru/privacy/" data-pc-link data-i18n="pc.link">Политика конфиденциальности</a> · <a href="#" data-ck data-i18n="ck.settings">Настройки куки</a></div>
   </div>
 </footer>
 
@@ -1502,6 +1514,7 @@ w.__ptReplay=function(){w.__ptReady=1;clearTimeout(t);d.documentElement.classLis
         <label class="q-field"><span data-i18n="form.name">Имя</span><input id="q-name" type="text" autocomplete="name" enterkeyhint="next" data-i18n-ph="form.name.ph" placeholder="Как к вам обращаться"></label>
         <label class="q-field"><span data-i18n="form.contact">Телефон или Telegram / Zalo</span><input id="q-contact" type="text" autocomplete="tel" enterkeyhint="send" data-i18n-ph="form.contact.ph" placeholder="+84 … или @username"></label>
         <label class="q-field" id="q-email-f" hidden><span data-i18n="q.email">E-mail для подтверждения (необязательно)</span><input id="q-email" type="email" autocomplete="email" inputmode="email" enterkeyhint="send" placeholder="name@mail.com"><small class="q-hint" data-i18n="q.email.hint">Пришлём номер заявки, детали тура и наши контакты, чтобы всё было под рукой. Без рекламы и рассылок. Можно не заполнять: после отправки заявку можно сохранить скриншотом или в Telegram.</small></label>
+        <div class="pc"><label><input type="checkbox" class="pc-box"><span><span data-i18n="pc.agree">Согласен(-на) на обработку моих данных для бронирования.</span> <a data-pc-link href="/ru/privacy/" target="_blank" rel="noopener" data-i18n="pc.link">Политика конфиденциальности</a></span></label><p class="pc-alt" hidden><span data-i18n="pc.need">Отметьте согласие, чтобы отправить заявку. Не хотите оставлять данные на сайте? Позвоните или напишите нам:</span> <a href="tel:+84389935306">+84&nbsp;389&nbsp;935&nbsp;306</a> · <a href="mailto:travel@pronetservicesvn.com">travel@pronetservicesvn.com</a></p></div>
         </div>
         <aside class="q-side">
         <div class="cart" id="q-cart" aria-live="polite"></div>
@@ -1592,7 +1605,7 @@ w.__ptReplay=function(){w.__ptReady=1;clearTimeout(t);d.documentElement.classLis
       "real.lead": "Кадры с наших морских поездок: без постановки и без стоковых фото.",
       "rev.kicker": "Отзывы",
       "rev.title": "Что говорят гости",
-      "rev.lead": "Настоящие отзывы из нашей Telegram-группы «Морские прогулки Нячанг», в ней больше 600 участников.",
+      "rev.lead": "Настоящие отзывы с Tripster и из нашей Telegram-группы «Морские прогулки Нячанг», в ней больше 600 участников.",
       "rev.all": "Читать все отзывы в Telegram",
       "rev.tr": "Перевод с русского",
       "rev.tour": "Морской тур",
@@ -1802,7 +1815,7 @@ w.__ptReplay=function(){w.__ptReady=1;clearTimeout(t);d.documentElement.classLis
       "cta.title": "Остались вопросы?",
       "cta.text": "Напишите нам — поможем выбрать тур и дату.",
       "cta.btn1": "Морской тур", "cta.btn2": "Тайная бухта",
-      "footer.rights": "© 2026 Pronet Travel. Все права защищены",
+      "footer.rights": "© 2026 Pronet Travel. Все права защищены", "pc.agree": "Согласен(-на) на обработку моих данных для бронирования.", "pc.link": "Политика конфиденциальности", "pc.need": "Отметьте согласие, чтобы отправить заявку. Не хотите оставлять данные на сайте? Позвоните или напишите нам:", "ck.settings": "Настройки куки", "terms.cancel": "Отменить можно без потерь: если вы уже заплатили, вернём всю сумму. Если официально объявлен шторм, честно предупредим заранее и вернём деньги полностью.",
       "trust.1": "Фото с наших поездок",
       "trust.2": "Цена и доплаты известны заранее",
       "trust.3": "Отзывы в открытой Telegram-группе"
@@ -1867,7 +1880,7 @@ w.__ptReplay=function(){w.__ptReady=1;clearTimeout(t);d.documentElement.classLis
       "real.lead": "Shots from our sea trips: not staged and no stock photos.",
       "rev.kicker": "Reviews",
       "rev.title": "What our guests say",
-      "rev.lead": "Real reviews from our Telegram group “Sea trips Nha Trang”, which has over 600 members.",
+      "rev.lead": "Real reviews from Tripster and from our Telegram group “Sea trips Nha Trang”, which has over 600 members.",
       "rev.all": "Read all reviews on Telegram",
       "rev.tr": "Translated from Russian",
       "rev.tour": "Sea tour",
@@ -2077,7 +2090,7 @@ w.__ptReplay=function(){w.__ptReady=1;clearTimeout(t);d.documentElement.classLis
       "cta.title": "Any questions?",
       "cta.text": "Message us and we will help you choose a tour and a date.",
       "cta.btn1": "Sea tour", "cta.btn2": "Secret Cove",
-      "footer.rights": "© 2026 Pronet Travel. All rights reserved",
+      "footer.rights": "© 2026 Pronet Travel. All rights reserved", "pc.agree": "I agree to the processing of my data for this booking.", "pc.link": "Privacy policy", "pc.need": "Tick the consent box to send the request. Prefer not to leave your data on the site? Call or email us:", "ck.settings": "Cookie settings", "terms.cancel": "Cancel at no cost: if you have already paid, we refund the full amount. If an official storm warning is issued, we tell you honestly in advance and refund in full.",
       "trust.1": "Photos from our own trips",
       "trust.2": "Price and extras known in advance",
       "trust.3": "Reviews in an open Telegram group"
@@ -2170,7 +2183,7 @@ w.__ptReplay=function(){w.__ptReady=1;clearTimeout(t);d.documentElement.classLis
       "real.lead": "Des photos de nos sorties en mer : sans mise en scène et sans images de banque.",
       "rev.kicker": "Avis",
       "rev.title": "Ce que disent nos voyageurs",
-      "rev.lead": "De vrais avis tirés de notre groupe Telegram « Sorties en mer Nha Trang », qui compte plus de 600 membres.",
+      "rev.lead": "De vrais avis venus de Tripster et de notre groupe Telegram « Sorties en mer Nha Trang », qui compte plus de 600 membres.",
       "rev.all": "Lire tous les avis sur Telegram",
       "rev.tr": "Traduit du russe",
       "rev.tour": "Excursion en mer",
@@ -2384,7 +2397,7 @@ w.__ptReplay=function(){w.__ptReady=1;clearTimeout(t);d.documentElement.classLis
       "cta.text": "Écrivez-nous, nous vous aiderons à choisir l’excursion et la date.",
       "cta.btn1": "Excursion en mer",
       "cta.btn2": "Crique secrète",
-      "footer.rights": "© 2026 Pronet Travel. Tous droits réservés",
+      "footer.rights": "© 2026 Pronet Travel. Tous droits réservés", "pc.agree": "J’accepte le traitement de mes données pour cette réservation.", "pc.link": "Politique de confidentialité", "pc.need": "Cochez la case pour envoyer la demande. Vous préférez ne pas laisser vos données sur le site ? Appelez-nous ou écrivez-nous :", "ck.settings": "Paramètres des cookies", "terms.cancel": "Annulation sans frais : si vous avez déjà payé, nous remboursons la totalité. En cas d’alerte tempête officielle, nous vous prévenons honnêtement à l’avance et remboursons intégralement.",
       "trust.1": "Photos de nos propres sorties",
       "trust.2": "Prix et suppléments annoncés à l’avance",
       "trust.3": "Avis dans un groupe Telegram ouvert"
@@ -2449,7 +2462,7 @@ w.__ptReplay=function(){w.__ptReady=1;clearTimeout(t);d.documentElement.classLis
       "real.lead": "Ảnh từ chính các chuyến đi biển của chúng tôi: không dàn dựng, không dùng ảnh mạng.",
       "rev.kicker": "Đánh giá",
       "rev.title": "Khách hàng nói gì",
-      "rev.lead": "Đánh giá thật từ nhóm Telegram “Du thuyền Nha Trang” của chúng tôi với hơn 600 thành viên.",
+      "rev.lead": "Đánh giá thật từ Tripster và từ nhóm Telegram “Du thuyền Nha Trang” của chúng tôi với hơn 600 thành viên.",
       "rev.all": "Xem đánh giá trên Telegram",
       "rev.tr": "Dịch từ tiếng Nga",
       "rev.tour": "Tour biển",
@@ -2659,7 +2672,7 @@ w.__ptReplay=function(){w.__ptReady=1;clearTimeout(t);d.documentElement.classLis
       "cta.title": "Bạn còn thắc mắc?",
       "cta.text": "Nhắn cho chúng tôi, chúng tôi sẽ giúp bạn chọn tour và ngày đi.",
       "cta.btn1": "Tour biển", "cta.btn2": "Gành Nhảy",
-      "footer.rights": "© 2026 Pronet Travel. Bảo lưu mọi quyền",
+      "footer.rights": "© 2026 Pronet Travel. Bảo lưu mọi quyền", "pc.agree": "Tôi đồng ý cho xử lý dữ liệu của tôi để đặt tour.", "pc.link": "Chính sách bảo mật", "pc.need": "Hãy đánh dấu đồng ý để gửi yêu cầu. Không muốn để lại thông tin trên trang? Hãy gọi hoặc gửi email cho chúng tôi:", "ck.settings": "Cài đặt cookie", "terms.cancel": "Hủy tour không mất phí: nếu bạn đã thanh toán, chúng tôi hoàn lại toàn bộ. Nếu có cảnh báo bão chính thức, chúng tôi báo trước và hoàn tiền đầy đủ.",
       "trust.1": "Ảnh thật từ các chuyến đi",
       "trust.2": "Giá và phụ phí báo trước",
       "trust.3": "Đánh giá công khai trên Telegram"
@@ -2763,6 +2776,7 @@ w.__ptReplay=function(){w.__ptReady=1;clearTimeout(t);d.documentElement.classLis
   };
 
   var REVIEWS = [
+    { n: {"ru": "Ирина", "en": "Irina", "fr": "Irina", "vi": "Irina"}, d: {"ru": "декабрь 2026", "en": "December 2026", "fr": "décembre 2026", "vi": "tháng 12/2026"}, t: {"ru": "Брали экскурсию у Михаила, все очень понравилось. Особенно снорклинг у Хон Мун острова - много рыб, никогда столько не видела. Большое спасибо!", "en": "We took the tour with Mikhail and liked everything a lot. Especially the snorkelling at Hon Mun island: so many fish, I have never seen that many. Thank you so much!", "fr": "Nous avons fait l’excursion avec Mikhaïl et tout nous a beaucoup plu. Surtout le snorkeling à l’île de Hon Mun : tant de poissons, je n’en avais jamais vu autant. Merci beaucoup !", "vi": "Chúng tôi đi tour cùng Mikhail và rất thích mọi thứ. Đặc biệt là lặn ngắm san hô ở đảo Hòn Mun: rất nhiều cá, tôi chưa bao giờ thấy nhiều như vậy. Cảm ơn rất nhiều!"}, src: "Tripster", stars: 5 },
     { n: {"ru": "Екатерина", "en": "Ekaterina", "fr": "Ekaterina", "vi": "Ekaterina"}, d: {"ru": "май 2026", "en": "May 2026", "fr": "mai 2026", "vi": "tháng 5/2026"}, t: {"ru": "Остановки чудесные, организаторы ответственные, говорят о том, что нужно взять с собой, чтобы отдых не был испорчен. Обед был вкусным. Впервые покатались на сапе и очень много снорклили. Эмоций выше гор, мы бы даже повторили с удовольствием.", "en": "The stops were wonderful and the organisers were responsible: they told us what to bring so nothing would spoil the day. Lunch was tasty. We tried SUP for the first time and snorkelled a lot. Emotions sky-high, we would happily do it again.", "fr": "Des arrêts magnifiques, des organisateurs sérieux qui nous ont dit quoi emporter pour que rien ne gâche la journée. Le déjeuner était délicieux. Première fois en paddle et beaucoup de snorkeling. Des émotions plein la tête, nous recommencerions avec plaisir.", "vi": "Các điểm dừng tuyệt đẹp, ban tổ chức rất có trách nhiệm, dặn trước cần mang gì để chuyến đi trọn vẹn. Bữa trưa ngon. Lần đầu chèo SUP và lặn ngắm rất nhiều. Cảm xúc ngập tràn, chúng tôi rất muốn đi lại."} },
     { n: {"ru": "Анастасия", "en": "Anastasia", "fr": "Anastasia", "vi": "Anastasia"}, d: {"ru": "июнь 2026", "en": "June 2026", "fr": "juin 2026", "vi": "tháng 6/2026"}, t: {"ru": "Так как мы в первый раз во Вьетнаме, толком не знали к кому/куда обращаться чтобы поплавать по островам и сначала я переживала 😁 Но всё было четко ✅ Быстрые ответы на сообщения, быстро нашлись на порту… Классно то, что вы нас фоткали со стороны, а то телефон опасно было брать к морским ежам 😁", "en": "It was our first time in Vietnam and we didn't really know who to contact for an island trip, so at first I was nervous 😁 But everything was spot on ✅ Quick replies, we found each other at the port right away… Great that you took photos of us: taking a phone near the sea urchins would have been risky 😁", "fr": "C'était notre premier séjour au Vietnam, on ne savait pas trop à qui s'adresser pour une sortie dans les îles et au début j'étais inquiète 😁 Mais tout était parfait ✅ Réponses rapides, on s'est vite retrouvés au port… Super que vous nous ayez pris en photo : emporter le téléphone près des oursins aurait été risqué 😁", "vi": "Lần đầu đến Việt Nam, chúng tôi không biết nên liên hệ ai để đi đảo nên lúc đầu tôi khá lo 😁 Nhưng mọi thứ đều chuẩn ✅ Trả lời tin nhắn nhanh, gặp nhau ở cảng rất nhanh… Rất thích vì các bạn chụp ảnh giúp, mang điện thoại ra chỗ nhím biển thì nguy hiểm 😁"} },
     { n: {"ru": "Яна", "en": "Yana", "fr": "Yana", "vi": "Yana"}, d: {"ru": "август 2026", "en": "August 2026", "fr": "août 2026", "vi": "tháng 8/2026"}, t: {"ru": "Я ездила одна с 3 маленькими детьми и на протяжении всей поездки ребята помогали, сопровождали, часть забот с детьми брали на себя и я смогла отдохнуть и насладиться красотой и отдыхом!", "en": "I travelled alone with 3 small children, and throughout the trip the team helped, looked after us and took on part of the childcare, so I could actually rest and enjoy the beauty!", "fr": "Je suis partie seule avec 3 jeunes enfants et, pendant toute la sortie, l'équipe nous a aidés, accompagnés et s'est occupée en partie des enfants : j'ai pu me reposer et profiter du paysage !", "vi": "Tôi đi một mình với 3 con nhỏ, suốt chuyến đi các bạn luôn giúp đỡ, đi cùng và trông bớt các bé để tôi được nghỉ ngơi, tận hưởng cảnh đẹp!"} },
@@ -2900,7 +2914,7 @@ w.__ptReplay=function(){w.__ptReady=1;clearTimeout(t);d.documentElement.classLis
         '<div><div class="time">' + esc(s.time) + '</div><h3>' + esc(pick(s.title)) + '</h3><p>' + esc(pick(s.text)) + '</p>' + items + '</div></article>';
     }).join("");
     $("#reviews").innerHTML = REVIEWS.map(function (r) {
-      return '<figure class="rev"><blockquote>' + esc(pick(r.t)) + '</blockquote><figcaption><span class="rev-av">' + esc(pick(r.n).charAt(0)) + '</span><span><b>' + esc(pick(r.n)) + '</b><small>' + esc(tx("rev.tour")) + ' · ' + esc(pick(r.d)) + '</small></span></figcaption>' +
+      return '<figure class="rev"><blockquote>' + esc(pick(r.t)) + '</blockquote><figcaption><span class="rev-av">' + esc(pick(r.n).charAt(0)) + '</span><span><b>' + esc(pick(r.n)) + '</b><small>' + esc(tx("rev.tour")) + ' · ' + esc(pick(r.d)) + (r.src ? ' · ' + esc(r.src) + ' ' + '\u2605'.repeat(r.stars || 0) : '') + '</small></span></figcaption>' +
         (lang !== "ru" ? '<i class="rev-tr">' + esc(tx("rev.tr")) + '</i>' : '') + '</figure>';
     }).join("");
     $("#hm-inc").innerHTML = pick(HM_INC).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join("");
@@ -2952,6 +2966,20 @@ w.__ptReplay=function(){w.__ptReady=1;clearTimeout(t);d.documentElement.classLis
   var PRICE = { sea: 900000, cove: 1050000, honmun: 900000, x5: 960000, x6: 800000, x2: 1090000, x1: 640000, x7: 1010000, x3: 1850000, x4: 9500000 };
   var KID = { honmun: 630000, x5: 670000, x6: 560000, x2: 760000, x1: 450000, x7: 710000, x3: 1350000, x4: 6700000 };   // child ticket; missing = same as adult
   // CART START: the order summary and the booking calendar. tourpages.py copies this block into every tour page, so keep it self-contained.
+  // consent to the privacy policy: a request is sent only with the box ticked; without it the guest sees how to call or e-mail instead
+  function pcOk(form) {
+    var w = form.querySelector(".pc"); if (!w) return true;
+    var b = w.querySelector(".pc-box"), alt = w.querySelector(".pc-alt");
+    if (b.checked) { w.classList.remove("bad"); alt.hidden = true; return true; }
+    w.classList.add("bad"); alt.hidden = false;
+    try { w.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {}
+    b.focus({ preventScroll: true });
+    return false;
+  }
+  function pcVal() { return "yes, " + new Date().toISOString(); }
+  document.addEventListener("change", function (e) {
+    if (e.target.classList && e.target.classList.contains("pc-box") && e.target.checked) { var w = e.target.closest(".pc"); w.classList.remove("bad"); w.querySelector(".pc-alt").hidden = true; }
+  });
   function cartMoney(n, l) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, { en: ",", vi: "." }[l] || "\u00a0") + "\u00a0\u20ab"; }
   // o: { adult, kid, adults, children, per (private group price per person) + min (people paid at least) | boat (private boat) + extra (a ticket for every adult after the first; children free) }
   function cartCalc(o) {
@@ -3531,6 +3559,7 @@ w.__ptReplay=function(){w.__ptReady=1;clearTimeout(t);d.documentElement.classLis
     n.classList.toggle("bad", !n.value.trim()); c.classList.toggle("bad", !c.value.trim()); $("#q-date-b").classList.toggle("bad", !dOk);
     if (!dOk) { qMsg.className = "form-msg err"; qMsg.textContent = tx("cal.late"); qCal.sync(); qCal.open(); qCart(); return; }   // e.g. the window stayed open past 17:00
     if (!n.value.trim() || !c.value.trim()) { qMsg.className = "form-msg err"; qMsg.textContent = tx("form.check"); (!n.value.trim() ? n : c).focus(); return; }
+    if (!pcOk(qForm)) { qMsg.className = "form-msg"; qMsg.textContent = ""; return; }
     var em = $("#q-email"), mail = MAIL_ON ? em.value.trim() : "";
     if (mail && !mailOk(mail)) { em.classList.add("bad"); qMsg.className = "form-msg err"; qMsg.textContent = tx("q.email.bad"); em.focus(); return; }
     if (MAIL_ON && !mail && mailOk(c.value.trim())) mail = c.value.trim();   // an e-mail typed as the contact counts too
@@ -3543,7 +3572,7 @@ w.__ptReplay=function(){w.__ptReady=1;clearTimeout(t);d.documentElement.classLis
     var body = ["form-name=contact", "bot-field=", "order=" + encodeURIComponent(oid), "total=" + encodeURIComponent(cr ? cartText(cr) : ""), "format=" + encodeURIComponent(pv ? (priv ? pv.en : "Shared group") : ""), "name=" + encodeURIComponent(n.value.trim()), "contact=" + encodeURIComponent(c.value.trim()),
       "date=" + encodeURIComponent(dt.value), "adults=" + encodeURIComponent($("#q-adults").value), "children=" + encodeURIComponent($("#q-children").value),
       "hotel=" + encodeURIComponent($("#q-hotel").value.trim()),
-      "guests=" + encodeURIComponent(qGuests() + (/\+/.test($("#q-adults").value + $("#q-children").value) ? "+" : "")), "email=" + encodeURIComponent(mail), "lang=" + lang,
+      "guests=" + encodeURIComponent(qGuests() + (/\+/.test($("#q-adults").value + $("#q-children").value) ? "+" : "")), "email=" + encodeURIComponent(mail), "lang=" + lang, "consent=" + encodeURIComponent(pcVal()),
       "tour=" + encodeURIComponent(TOUR_EN[tour] || tour), "source=" + encodeURIComponent("Quick booking popup, site language: " + LANG_EN[lang])].join("&");
     var btns = $$("button[type=submit]", qForm); btns.forEach(function (b) { b.disabled = true; });
     qMsg.className = "form-msg"; qMsg.textContent = "…";
@@ -3663,6 +3692,8 @@ w.__ptReplay=function(){w.__ptReady=1;clearTimeout(t);d.documentElement.classLis
     if (!el["name"].value.trim() || !el["contact"].value.trim()) {
       msg.className = "form-msg err"; msg.textContent = tx("form.check"); return;
     }
+    if (!pcOk(form)) { msg.className = "form-msg"; msg.textContent = ""; return; }
+    form.elements["consent"].value = pcVal();
     var parts = [];
     for (var i = 0; i < form.elements.length; i++) { var f = form.elements[i]; if (!f.name || f.disabled || f.type === "submit") continue; var v = f.value; if (f.name === "tour") v = TOUR_EN[v] || v; if (f.name === "source") v = "Main form, site language: " + LANG_EN[lang]; parts.push(encodeURIComponent(f.name) + "=" + encodeURIComponent(v)); }
     var body = parts.join("&");

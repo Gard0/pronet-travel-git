@@ -57,3 +57,11 @@ Start a local server on the build (`python3 -m http.server 8772 --directory buil
 - `node tests/esim_menu.js` — eSIM window, menu closes when booking opens
 - `node tests/bot.js` — chat assistant: answers, hand-off form, phone and desktop layout
 - `node tests/typo.js`, `node tests/words.js` — line breaks: hanging short words, buttons on 2 lines, words split across lines
+
+## For AI assistants, cookies, privacy
+
+- `aiready.py` writes `/robots.txt` (AI bots named and allowed), `/llms.txt` (short summary for AI assistants) and `/tours.json` (full catalog: prices, days, programs, booking and cancellation terms, reviews, 4 languages). All from the same data as the pages.
+- Reviews (`REVIEWS` in `site2/index.html`) are written into the page at build time, so bots see them; the sea tour page shows them too. A review from another site gets `src: "Tripster", stars: 5`.
+- `site2/consent.js`: cookie box. Google Tag Manager starts only after "Accept"; "Cookie settings" in the footer reopens it.
+- `privacy.py`: privacy policy, `/<lang>/privacy/`. Every booking form (quick booking, main form, tour pages, chat) sends only with the consent box ticked and sends `consent=yes, <time>`; without it the guest sees the phone and the e-mail.
+- Tests: `node tests/consent.js` checks all of this. The older tests run with `node -r ./tests/_consent.js tests/<name>.js` (cookie choice made, consent ticked).

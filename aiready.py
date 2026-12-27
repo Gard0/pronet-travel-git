@@ -34,10 +34,10 @@ def days_text(tid, lang, d, sched):
 
 def terms(tid, lang, d, sched):
     """Short booking terms shown on the tour page (people and bots read the same text)."""
-    return [x for x in [days_text(tid, lang, d, sched), d['cal.cutoff'], d['q.cash']] if x]
+    return [x for x in [days_text(tid, lang, d, sched), d['cal.cutoff'], d['q.cash'], d['terms.cancel']] if x]
 
 
-def catalog(src, D, data, base, faq):
+def catalog(src, D, data, base, faq, reviews=()):
     sched = schedule(src)
     co = json.loads('{' + re.sub(r'(^|,\s*)(\w+):', r'\1"\2":', re.search(r'var CO = \{(.*?)\};', src, re.S).group(1).strip()) + '}')
     tours = []
@@ -54,6 +54,8 @@ def catalog(src, D, data, base, faq):
         }
         if pv:
             item['private_option'] = pv['en']
+        if tid == 'sea' and reviews:   # the Telegram group reviews are all about this tour
+            item['reviews'] = review_list(reviews)
         for l in LANGS:
             d = D[l]; c = tourpages.content(data, tid, l, d)
             item['text'][l] = {
@@ -73,14 +75,26 @@ def catalog(src, D, data, base, faq):
         'booking': {
             'how': 'Fill in the booking form on the tour page (date, adults, children, name, phone or Telegram/Zalo), or write on Telegram or Zalo. '
                    'The booking is a request: our manager confirms it on Telegram, Zalo or by phone.',
-            'payment': 'Cash on the day of the tour, no prepayment. There is no online payment yet.',
+            'payment': 'Cash on the day of the tour, no prepayment. No online payment (on purpose: many guests have no card for it).',
+            'cancellation': D['en']['terms.cancel'],
             'earliest_date': 'Tomorrow if the request is sent before 17:00 Vietnam time (UTC+7), otherwise the day after tomorrow.',
             'bookable_ahead_days': 183,
             'currency': 'VND',
         },
+        'reviews_source': 'Our Telegram group https://t.me/Boat_nhatrang (over 600 members) and Tripster. Written in Russian; the other languages are our translations.',
         'faq': {l: [{'q': f['q'].get(l, f['q']['ru']), 'a': f['a'].get(l, f['a']['ru'])} for f in faq] for l in LANGS},
         'tours': tours,
     }
+
+
+def review_list(reviews):
+    month = {'January': '01', 'February': '02', 'March': '03', 'April': '04', 'May': '05', 'June': '06', 'July': '07', 'August': '08',
+             'September': '09', 'October': '10', 'November': '11', 'December': '12'}
+    out = []
+    for r in reviews:
+        m, y = r['d']['en'].split()
+        out.append({'author': r['n']['en'], 'date': '%s-%s' % (y, month[m]), 'source': r.get('src', 'Telegram group'), **({'stars': r['stars']} if r.get('stars') else {}), 'original_language': 'ru', 'text': {l: r['t'].get(l, r['t']['ru']) for l in LANGS}})
+    return out
 
 
 def llms(cat, base):
@@ -91,7 +105,7 @@ def llms(cat, base):
            'Site languages: English %s/en/, Russian %s/ru/, French %s/fr/, Vietnamese %s/vi/.' % (base, base, base, base),
            'Full machine-readable catalog (all prices, days, programs, in 4 languages): %s/tours.json' % base, '',
            '## How to book', '',
-           '- %s' % cat['booking']['how'], '- %s' % cat['booking']['payment'], '- Earliest date: %s' % cat['booking']['earliest_date'],
+           '- %s' % cat['booking']['how'], '- %s' % cat['booking']['payment'], '- Cancellation: %s' % cat['booking']['cancellation'], '- Earliest date: %s' % cat['booking']['earliest_date'],
            '- Telegram: %s · Zalo / phone: %s' % (cat['agency']['telegram'], cat['agency']['phone']), '',
            '## Tours', '']
     for it in cat['tours']:
@@ -100,6 +114,10 @@ def llms(cat, base):
         days = '' if it['shared_group_weekdays'] == 'any day' else ' Shared group: %s.' % ', '.join(it['shared_group_weekdays'])
         out.append('- [%s](%s): adult %s VND%s. %s. %s.%s' % (t['name'], it['url']['en'], format(it['price_adult_vnd'], ','), kid,
                                                                t['summary'].rstrip('.'), '; '.join(t['when_where']), days))
+    sea = next((t for t in cat['tours'] if t.get('reviews')), None)
+    if sea:
+        out += ['', '## What guests say about the sea tour', '', '%s' % cat['reviews_source'], '']
+        out += ['- %s (%s, %s%s): %s' % (r['author'], r['date'], r['source'], ', %d/5' % r['stars'] if r.get('stars') else '', r['text']['en']) for r in sea['reviews']]
     out += ['', '## Questions travellers ask', '']
     for f in cat['faq']['en']:
         out.append('- **%s** %s' % (f['q'], f['a']))
