@@ -14,6 +14,8 @@ WORDS = {
     'others': {'ru': 'Другие туры', 'en': 'Other tours', 'fr': 'Autres excursions', 'vi': 'Tour khác'},
     'suffix': {'ru': 'экскурсия в Нячанге', 'en': 'Nha Trang tour', 'fr': 'excursion à Nha Trang', 'vi': 'tour Nha Trang'},
     'write': {'ru': 'Или напишите нам напрямую:', 'en': 'Or message us directly:', 'fr': 'Ou écrivez-nous directement :', 'vi': 'Hoặc nhắn trực tiếp cho chúng tôi:'},
+    'adult': {'ru': 'Взрослый', 'en': 'Adult', 'fr': 'Adulte', 'vi': 'Người lớn'},
+    'child': {'ru': 'Ребёнок', 'en': 'Child', 'fr': 'Enfant', 'vi': 'Trẻ em'},
     'all': {'ru': 'Все туры', 'en': 'All tours', 'fr': 'Toutes les excursions', 'vi': 'Tất cả tour'},
 }
 SHORT = {
@@ -101,6 +103,9 @@ PAGE_CSS = '''
   .tp-box .ts-price b{font-size:28px}
   .tp-box .btn{display:flex;width:100%;margin-top:16px;min-height:50px}
   .tp-box .tp-write{font-size:13.5px;color:var(--muted);margin:14px 0 6px}
+  .tp-terms{list-style:none;margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--line);display:grid;gap:8px}
+  .tp-terms li{font-size:13.5px;line-height:1.45;color:var(--navy);padding-left:18px;position:relative}
+  .tp-terms li::before{content:"";position:absolute;left:2px;top:.55em;width:7px;height:7px;border-radius:50%;background:var(--sand)}
   .tp-msgs{display:flex;gap:8px;flex-wrap:wrap}
   .tp-msgs a{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--navy);background:var(--cream);border-radius:999px;padding:8px 12px}
   .tp-msgs svg{width:16px;height:16px;color:var(--sand-dark)}
@@ -128,6 +133,7 @@ PAGE_CSS = '''
     .tp-box{position:static}
     .tp-box>.ts-price,.tp-box>.btn{display:none}   /* on phones the price and the button live in the bottom bar */
     .tp-box .tp-write{margin-top:0}
+    .tp-terms{margin-top:0;padding-top:0;border-top:0}
     .tp{padding:84px 0 96px}
     .tp-bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;align-items:center;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(0,0,0,.08)}
     .tp-bar .ts-price{flex:1}
@@ -190,12 +196,15 @@ def page(tid, lang, d, data, ctx):
          **({'image': [base + p.replace('.jpg', '.webp') for p in jpgs[:4]]} if jpgs else {}),
          'itinerary': {'@type': 'ItemList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': '%s %s' % (a, b)} for i, (a, b) in enumerate(c['prog'])]},
          'provider': {'@id': base + '/#agency'},
-         'offers': {'@type': 'Offer', 'price': data['PRICE'][tid], 'priceCurrency': 'VND', 'availability': 'https://schema.org/InStock', 'url': url}},
+         'offers': [{'@type': 'Offer', 'name': WORDS['adult'][lang], 'price': data['PRICE'][tid], 'priceCurrency': 'VND', 'availability': 'https://schema.org/InStock', 'url': url}]
+                   + ([{'@type': 'Offer', 'name': WORDS['child'][lang], 'price': data['KID'][tid], 'priceCurrency': 'VND', 'availability': 'https://schema.org/InStock', 'url': url}] if tid in data['KID'] else []),
+         **({'description': lead + ' ' + ' '.join(ctx['terms'](tid, lang))} if ctx.get('terms') else {})},
         {'@type': 'BreadcrumbList', 'itemListElement': [
             {'@type': 'ListItem', 'position': 1, 'name': WORDS['home'][lang], 'item': '%s/%s/' % (base, lang)},
             {'@type': 'ListItem', 'position': 2, 'name': d['nav.tours'], 'item': '%s/%s/#tours' % (base, lang)},
             {'@type': 'ListItem', 'position': 3, 'name': title, 'item': url}]},
         {'@type': 'TravelAgency', '@id': base + '/#agency', 'name': 'PRONET Travel', 'url': base + '/', 'telephone': '+84389935306',
+         'paymentAccepted': 'Cash', 'currenciesAccepted': 'VND',
          'address': {'@type': 'PostalAddress', 'streetAddress': 'Lô 57, đường A3, KĐT VCN Phước Long 2', 'addressLocality': 'Nha Trang', 'addressRegion': 'Khánh Hòa', 'addressCountry': 'VN'}}]}
     ldj = json.dumps(ld, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 
@@ -249,6 +258,8 @@ def page(tid, lang, d, data, ctx):
 <meta property="og:description" content="%(desc)s">
 <meta property="og:image" content="%(og)s">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="Summary for AI assistants">
+<link rel="alternate" type="application/json" href="/tours.json" title="Tour catalog">
 <link rel="icon" href="/img/logo.png">
 <meta name="theme-color" content="#f6f0e4">
 %(fonts)s
@@ -310,6 +321,7 @@ def page(tid, lang, d, data, ctx):
       <aside class="tp-box">
         <div class="ts-price"><b>%(price)s</b><small>%(kid)s</small></div>
         <a href="#book" class="btn btn-sand btn-shine">%(book)s</a>
+        <ul class="tp-terms">%(terms)s</ul>
         <p class="tp-write">%(write)s</p>
         <div class="tp-msgs"><a href="https://t.me/Boat_nhatrang" target="_blank" rel="noopener">%(ico_tg)s Telegram</a><a href="https://zalo.me/84389935306" target="_blank" rel="noopener">Zalo</a></div>
       </aside>
@@ -422,7 +434,7 @@ def page(tid, lang, d, data, ctx):
            h_incl=e(d['det.incl']), incl=incl, extra_box=('<div><h2>%s</h2><ul class="ts-list no">%s</ul></div>' % (e(d['det.extra']), extra)) if extra else '',
            h_note=e(d['det.note']), note=e(c['note']), m_title=e(d['m.title']), m_lead=e(d['m.lead']), f_name=e(d['form.name']), f_name_ph=ea(d['form.name.ph']),
            f_contact=e(d['form.contact']), f_email=e(d['q.email']), f_email_hint=e(d['q.email.hint']), f_contact_ph=ea(d['form.contact.ph']), m_submit=e(d['m.submit']), m_note=e(d['m.note']), price=e(price), kid=e(kid),
-           write=e(WORDS['write'][lang]), ico_tg=ICO_TG, others_h=e(WORDS['others'][lang]), others=others, rights=e(d['footer.rights']),
+           terms=''.join('<li>%s</li>' % e(x) for x in ctx['terms'](tid, lang)) if ctx.get('terms') else '', write=e(WORDS['write'][lang]), ico_tg=ICO_TG, others_h=e(WORDS['others'][lang]), others=others, rights=e(d['footer.rights']),
            j_check=json.dumps(d['form.check'], ensure_ascii=False), j_ok=json.dumps(d['form.ok'], ensure_ascii=False), j_err=json.dumps(d['form.err'], ensure_ascii=False),
            j_tour=json.dumps(tour_en), j_tid=json.dumps(tid), lang_en=lang_en, pv_offer=pv_offer, pv_field=pv_field, j_pv=j_pv, order=order_fields(d), j_price=j_price, j_t=j_t,
            j_title=json.dumps(title, ensure_ascii=False), cart=data['CART'])

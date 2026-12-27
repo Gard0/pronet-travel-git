@@ -80,6 +80,7 @@ def seo_block(key, url, title):
 import base64, io
 from PIL import Image as _I
 _buf = io.BytesIO(); _I.open('site2/img/logo.png').convert('RGB').save(_buf, 'WEBP', quality=86); LOGO = 'data:image/webp;base64,' + base64.b64encode(_buf.getvalue()).decode()
+AI_LINKS = '<link rel="alternate" type="text/markdown" href="/llms.txt" title="Summary for AI assistants">\n<link rel="alternate" type="application/json" href="/tours.json" title="Tour catalog">'
 def page(lang, key, url):
     s = src
     d = D[lang]
@@ -97,7 +98,7 @@ def page(lang, key, url):
         return re.sub(r'(<a class="card-img"[^>]*>\s*<img [^>]*?)alt="[^"]*"', lambda n: n.group(1) + 'alt="%s"' % html.escape(d.get(k.group(1), ''), quote=True), art, count=1)
     body = re.sub(r'<article class="card[^"]*">.*?</article>', card_alt, body, flags=re.S)
     body = body.replace('<img src="/img/logo.png" alt="" width="46" height="46">', '<img src="%s" alt="" width="46" height="46">' % LOGO)   # tiny inline logo: no request, paints at once
-    body = body.replace('<!--SEO-->', seo_block(key, url, d['meta.title']) + '\n' + jsonld(lang, url, d))
+    body = body.replace('<!--SEO-->', seo_block(key, url, d['meta.title']) + '\n' + AI_LINKS + '\n' + jsonld(lang, url, d))
     fonts = ['latin'] + {'ru': ['cyrillic'], 'vi': ['vietnamese'], 'fr': [], 'en': []}[lang]
     body = body.replace('<!--FONTPRELOAD-->', '\n'.join('<link rel="preload" as="font" type="font/woff2" href="/fonts/manrope-%s.woff2" crossorigin>' % f for f in fonts))
     # serve WebP copies of every photo (made below); OG/Twitter images stay JPEG for link previews
@@ -150,7 +151,8 @@ for l in ['ru', 'en', 'fr', 'vi']:
 # one page per tour and language: /<lang>/tours/<slug>/
 import tourpages
 TDATA = tourpages.load(src)
-CTX = {'BASE': BASE, 'logo': LOGO, 'srcset': srcset,
+import aiready
+CTX = {'BASE': BASE, 'logo': LOGO, 'srcset': srcset, 'terms': lambda tid, l: aiready.terms(tid, l, D[l], aiready.schedule(src)),
        'css': re.search(r'<style>(.*?)</style>', src, re.S).group(1),
        'gtm': src[src.index('<!-- Google Tag Manager'):src.index('<!-- End Google Tag Manager -->') + len('<!-- End Google Tag Manager -->')],
        'fonts': lambda l: '\n'.join('<link rel="preload" as="font" type="font/woff2" href="/fonts/manrope-%s.woff2" crossorigin>' % f for f in ['latin'] + {'ru': ['cyrillic'], 'vi': ['vietnamese']}.get(l, []))}
@@ -185,7 +187,12 @@ for slug in TOUR_URLS:
     talts = ''.join('<xhtml:link rel="alternate" hreflang="%s" href="%s/%s/tours/%s/"/>' % (l, BASE, l, slug) for l in ['ru', 'en', 'fr', 'vi']) + '<xhtml:link rel="alternate" hreflang="x-default" href="%s/en/tours/%s/"/>' % (BASE, slug)
     urls += ''.join('<url><loc>%s/%s/tours/%s/</loc><lastmod>%s</lastmod>%s</url>' % (BASE, l, slug, today, talts) for l in ['ru', 'en', 'fr', 'vi'])
 open(OUT + '/sitemap.xml', 'w', encoding='utf-8').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">%s</urlset>\n' % urls)
-open(OUT + '/robots.txt', 'w').write('User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n' % BASE)
+# for AI assistants and search bots: who may read the site, a short summary and the full catalog (same data as the pages)
+import aiready
+open(OUT + '/robots.txt', 'w').write(aiready.robots(BASE))
+CAT = aiready.catalog(src, D, TDATA, BASE, FAQ)
+open(OUT + '/tours.json', 'w', encoding='utf-8').write(json.dumps(CAT, ensure_ascii=False, indent=1))
+open(OUT + '/llms.txt', 'w', encoding='utf-8').write(aiready.llms(CAT, BASE))
 # drop files no page refers to (unused photos, JPEG originals already served as WebP)
 pages = ''.join(open(os.path.join(r, f), encoding='utf-8').read() for r, _, fs in os.walk(OUT) for f in fs if f.endswith('.html'))
 refs = set(re.findall(r'/img/([A-Za-z0-9_.-]+)', pages)) | {'hero.jpg'}
