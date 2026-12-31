@@ -1,6 +1,10 @@
 [build]
   command = "python3 build.py"
   publish = "build"
+  # Each production deploy costs 15 Netlify credits. Skip the build when nothing the site is built from has changed
+  # (only tests, README and the like). A redeploy of the same commit ("Trigger deploy", e.g. after new environment
+  # variables) always builds; so does any case where git can't compare.
+  ignore = 'test "$CACHED_COMMIT_REF" != "$COMMIT_REF" && git diff --quiet "$CACHED_COMMIT_REF" "$COMMIT_REF" -- site2 build.py tourpages.py bot.py netlify package.json package-lock.json requirements.txt netlify.toml'
 
 [build.environment]
   PYTHON_VERSION = "3.11"

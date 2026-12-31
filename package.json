@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "Server code of travel.pronetservicesvn.com (netlify/functions). The site itself is built by build.py.",
+  "dependencies": {
+    "nodemailer": "^10.6.8"
+  }
+}
