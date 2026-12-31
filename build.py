@@ -13,6 +13,10 @@ SEO = {
 SEO['x'] = SEO['en']
 
 src = open(SRC, encoding='utf-8').read()
+# confirmation e-mails to guests: on once the mailbox is set in Netlify (environment variables MAIL_USER and MAIL_PASS, see README)
+assert 'var MAIL_ON = false;' in src
+if os.environ.get('MAIL_USER') and os.environ.get('MAIL_PASS'):
+    src = src.replace('var MAIL_ON = false;', 'var MAIL_ON = true;')
 
 # read the four dictionaries from the page's own script
 def dict_for(lang):
@@ -29,6 +33,7 @@ def js_array(name):
     blk = re.sub(r'([{,]\s*)([A-Za-z_]+):', r'\1"\2":', blk)
     return json.loads(blk)
 FAQ = js_array('FAQ')
+REVIEWS = js_array('REVIEWS')   # guests' reviews from the Telegram group (all about the sea tour)
 TS_META = re.search(r'  var TS = \{(.*?)\n  \};', src, re.S).group(1)
 TOURS = []   # (id, title key, lead key, price, first photos)
 for m in re.finditer(r'(\w+):\s*\{ img: \[([^\]]*)\],\s*tag: "[^"]*", title: "([^"]*)", lead: "([^"]*)"', TS_META):
@@ -76,6 +81,12 @@ def seo_block(key, url, title):
 import base64, io
 from PIL import Image as _I
 _buf = io.BytesIO(); _I.open('site2/img/logo.png').convert('RGB').save(_buf, 'WEBP', quality=86); LOGO = 'data:image/webp;base64,' + base64.b64encode(_buf.getvalue()).decode()
+def review_cards(lang, d):
+    e = lambda t: html.escape(t, quote=False)
+    pk = lambda o: o.get(lang, o['ru'])
+    return ''.join('<figure class="rev"><blockquote>%s</blockquote><figcaption><span class="rev-av">%s</span><span><b>%s</b><small>%s · %s%s</small></span></figcaption>%s</figure>'
+                   % (e(pk(r['t'])), e(pk(r['n'])[:1]), e(pk(r['n'])), e(d['rev.tour']), e(pk(r['d'])), (' · %s %s' % (r['src'], '★' * r.get('stars', 0))) if r.get('src') else '', '<i class="rev-tr">%s</i>' % e(d['rev.tr']) if lang != 'ru' else '') for r in REVIEWS)
+AI_LINKS = '<link rel="alternate" type="text/markdown" href="/llms.txt" title="Summary for AI assistants">\n<link rel="alternate" type="application/json" href="/tours.json" title="Tour catalog">'
 def page(lang, key, url):
     s = src
     d = D[lang]
@@ -93,7 +104,9 @@ def page(lang, key, url):
         return re.sub(r'(<a class="card-img"[^>]*>\s*<img [^>]*?)alt="[^"]*"', lambda n: n.group(1) + 'alt="%s"' % html.escape(d.get(k.group(1), ''), quote=True), art, count=1)
     body = re.sub(r'<article class="card[^"]*">.*?</article>', card_alt, body, flags=re.S)
     body = body.replace('<img src="/img/logo.png" alt="" width="46" height="46">', '<img src="%s" alt="" width="46" height="46">' % LOGO)   # tiny inline logo: no request, paints at once
-    body = body.replace('<!--SEO-->', seo_block(key, url, d['meta.title']) + '\n' + jsonld(lang, url, d))
+    # reviews written into the page (the script redraws the same cards on a language switch): bots and no-JS visitors see them too
+    body = body.replace('<div class="rev-row" id="reviews"></div>', '<div class="rev-row" id="reviews">%s</div>' % review_cards(lang, d), 1)
+    body = body.replace('<!--SEO-->', seo_block(key, url, d['meta.title']) + '\n' + AI_LINKS + '\n' + jsonld(lang, url, d))
     fonts = ['latin'] + {'ru': ['cyrillic'], 'vi': ['vietnamese'], 'fr': [], 'en': []}[lang]
     body = body.replace('<!--FONTPRELOAD-->', '\n'.join('<link rel="preload" as="font" type="font/woff2" href="/fonts/manrope-%s.woff2" crossorigin>' % f for f in fonts))
     # serve WebP copies of every photo (made below); OG/Twitter images stay JPEG for link previews
@@ -146,11 +159,22 @@ for l in ['ru', 'en', 'fr', 'vi']:
 # one page per tour and language: /<lang>/tours/<slug>/
 import tourpages
 TDATA = tourpages.load(src)
-CTX = {'BASE': BASE, 'logo': LOGO, 'srcset': srcset,
+import aiready
+CTX = {'reviews': REVIEWS, 'BASE': BASE, 'logo': LOGO, 'srcset': srcset, 'terms': lambda tid, l: aiready.terms(tid, l, D[l], aiready.schedule(src)),
        'css': re.search(r'<style>(.*?)</style>', src, re.S).group(1),
        'gtm': src[src.index('<!-- Google Tag Manager'):src.index('<!-- End Google Tag Manager -->') + len('<!-- End Google Tag Manager -->')],
        'fonts': lambda l: '\n'.join('<link rel="preload" as="font" type="font/woff2" href="/fonts/manrope-%s.woff2" crossorigin>' % f for f in ['latin'] + {'ru': ['cyrillic'], 'vi': ['vietnamese']}.get(l, []))}
 TOUR_URLS = []
+# texts for the confirmation e-mail (netlify/functions/submission-created): taken from the page, so the e-mail says what the screen says
+MAIL_KEYS = ['conf.no', 'conf.got', 'conf.next', 'conf.s1', 'conf.s2', 'conf.s3', 'conf.contacts', 'conf.mst', 'cart.adults', 'cart.children', 'cart.group',
+             'cart.boat', 'cart.extra', 'cart.total', 'cart.from', 'mail.hi', 'mail.lead', 'mail.tour', 'mail.date', 'mail.reply', 'mail.why']
+_co = re.search(r'var CO = \{(.*?)\};', src, re.S).group(1)
+MAIL = {'langs': {l: dict({k: D[l][k] for k in MAIL_KEYS}, tours={tid: D[l][TDATA['TS'][tid]['title']] for tid in tourpages.SLUG}) for l in ['ru', 'en', 'fr', 'vi']},
+        'tour_en': {k: v for k, v in TDATA['TOUR_EN'].items() if k != 'other'},
+        'co': json.loads('{' + re.sub(r'(^|,\s*)(\w+):', r'\1"\2":', _co.strip()) + '}')}
+_mf = 'netlify/functions/submission-created/texts.mjs'
+os.makedirs(os.path.dirname(_mf), exist_ok=True)
+open(_mf, 'w', encoding='utf-8').write('// Written by build.py from site2/index.html, do not edit by hand.\nexport default ' + json.dumps(MAIL, ensure_ascii=False, indent=1, sort_keys=True) + ';\n')
 for tid, slug in tourpages.SLUG.items():
     for l in ['ru', 'en', 'fr', 'vi']:
         os.makedirs('%s/%s/tours/%s' % (OUT, l, slug), exist_ok=True)
@@ -159,6 +183,12 @@ for tid, slug in tourpages.SLUG.items():
 # chat assistant: one script, one data file per language (loaded when a guest opens the chat)
 import bot
 shutil.copy('site2/bot.js', OUT + '/bot.js')
+shutil.copy('site2/consent.js', OUT + '/consent.js')   # cookie choice: analytics only after "Accept"
+# privacy policy, one page per language
+import privacy
+for l in ['ru', 'en', 'fr', 'vi']:
+    os.makedirs('%s/%s/privacy' % (OUT, l))
+    open('%s/%s/privacy/index.html' % (OUT, l), 'w', encoding='utf-8').write(privacy.page(l, D[l], CTX, MAIL['co']))
 os.makedirs(OUT + '/bot')
 for l in ['ru', 'en', 'fr', 'vi']:
     json.dump(bot.data(l, D[l], src, FAQ, TDATA), open('%s/bot/%s.json' % (OUT, l), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
@@ -170,8 +200,15 @@ urls = ''.join('<url><loc>%s</loc><lastmod>%s</lastmod>%s</url>' % (u, today, al
 for slug in TOUR_URLS:
     talts = ''.join('<xhtml:link rel="alternate" hreflang="%s" href="%s/%s/tours/%s/"/>' % (l, BASE, l, slug) for l in ['ru', 'en', 'fr', 'vi']) + '<xhtml:link rel="alternate" hreflang="x-default" href="%s/en/tours/%s/"/>' % (BASE, slug)
     urls += ''.join('<url><loc>%s/%s/tours/%s/</loc><lastmod>%s</lastmod>%s</url>' % (BASE, l, slug, today, talts) for l in ['ru', 'en', 'fr', 'vi'])
+palts = ''.join('<xhtml:link rel="alternate" hreflang="%s" href="%s/%s/privacy/"/>' % (l, BASE, l) for l in ['ru', 'en', 'fr', 'vi'])
+urls += ''.join('<url><loc>%s/%s/privacy/</loc><lastmod>%s</lastmod>%s</url>' % (BASE, l, privacy.UPDATED, palts) for l in ['ru', 'en', 'fr', 'vi'])
 open(OUT + '/sitemap.xml', 'w', encoding='utf-8').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">%s</urlset>\n' % urls)
-open(OUT + '/robots.txt', 'w').write('User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n' % BASE)
+# for AI assistants and search bots: who may read the site, a short summary and the full catalog (same data as the pages)
+import aiready
+open(OUT + '/robots.txt', 'w').write(aiready.robots(BASE))
+CAT = aiready.catalog(src, D, TDATA, BASE, FAQ, REVIEWS)
+open(OUT + '/tours.json', 'w', encoding='utf-8').write(json.dumps(CAT, ensure_ascii=False, indent=1))
+open(OUT + '/llms.txt', 'w', encoding='utf-8').write(aiready.llms(CAT, BASE))
 # drop files no page refers to (unused photos, JPEG originals already served as WebP)
 pages = ''.join(open(os.path.join(r, f), encoding='utf-8').read() for r, _, fs in os.walk(OUT) for f in fs if f.endswith('.html'))
 refs = set(re.findall(r'/img/([A-Za-z0-9_.-]+)', pages)) | {'hero.jpg'}
